@@ -5,6 +5,8 @@ import { createEventBus } from "../../core/src/events";
 import { createPluginRegistry } from "../../core/src/plugins";
 import { createLazyPlugins } from "./lazy-plugins";
 import { LAZY_PLUGINS } from "../plugin-manifest";
+import { sourcesPlugin } from "@playerstack/plugin-sources";
+import { brandedThumbPlugin } from "@playerstack/plugin-branded-thumb";
 
 function context(config: Record<string, unknown> = {}): PlayerstackContext {
   return {
@@ -175,6 +177,25 @@ describe("conditional standalone plugins", () => {
     ctx.container.click();
     expect(ctx.mediaPlayer.getAttribute("src")).toBe(ctx.config.src);
     expect(play).toHaveBeenCalledTimes(1);
+  });
+
+  it("never lets click-to-load write a source the sources plugin rejected", async () => {
+    const ctx = context({
+      src: "https://example.com/not-a-video",
+      brandedThumb: { enabled: true, clickToLoad: true },
+    });
+    const controller = document.createElement("media-controller");
+    controller.appendChild(ctx.mediaPlayer);
+    ctx.container.appendChild(controller);
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    await initialize(
+      createLazyPlugins(sourcesPlugin, async () => brandedThumbPlugin),
+      ctx,
+    );
+    ctx.container.querySelector<HTMLButtonElement>("button")?.click();
+    ctx.container.click();
+    expect(ctx.mediaPlayer.hasAttribute("src")).toBe(false);
+    vi.mocked(console.error).mockRestore();
   });
 
   it("propagates init failures without calling them download failures", async () => {
