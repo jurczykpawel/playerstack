@@ -60,29 +60,26 @@ describe("sanitizeCustomCss", () => {
     expect(sanitizeCustomCss("& video { width: 100%; } /* open")).toBeNull();
   });
 
-  it("returns null for selectors that reach elements outside the player", () => {
+  it("keeps any selector: @scope, not this check, keeps it inside the player", () => {
     for (const css of [
       ":not(&):is(#site-header) { visibility: hidden }",
       ":is(&) p { color: red }",
-      ":where(.x, &) p { color: red }",
       "& ~ p { color: red }",
-      "&+div { color: red }",
-      "& video { color: red } ~ footer { color: red }",
       "+ div { color: red }",
-      "& video, ~ aside { color: red }",
-      "@media (min-width: 1px) { :not(&) { color: red } }",
       "&:not(._) ~ #after { color: red }",
-      "&:where(*) + #after { color: red }",
-      "&.x~* { color: red }",
       ".dark & ~ p { color: red }",
+      ':is(#x):not([x=")"], &) { display: none }',
+      "@media (min-width: 1px) { :not(&) { color: red } }",
+    ]) {
+      expect(sanitizeCustomCss(css), css).toBe(css);
+    }
+  });
+
+  it("returns null when ; { or } inside brackets could desynchronise the wrapper", () => {
+    for (const css of [
       ":is(:not(&),;):is(#target) { color: red }",
-      ":where(:not(&),;)#target { color: red }",
       ":is(:not(&),[;]):is(#target) { color: red }",
       ":is(a{}) { color: red }",
-      ':is(#x):not([x=")"], &) { display: none }',
-      ":not([x=')'],&):is(h1)::before { content: 'x' }",
-      '&:not([x="a b ( [c"]) ~ p { color: red }',
-      "&:not([x='(']) + p { color: red }",
       "@media-x (min-width: 1px) { & video { color: red } }",
     ]) {
       expect(sanitizeCustomCss(css), css).toBeNull();
@@ -233,17 +230,20 @@ describe("validateTokens", () => {
 });
 
 describe("scopeCustomCss", () => {
-  it("wraps the css in the given scope using CSS Nesting", () => {
-    const css = "& video { filter: grayscale(1); }";
-    expect(scopeCustomCss(css, 'player-stack[data-ps-id="ps-1"]')).toBe(
-      'player-stack[data-ps-id="ps-1"] {\n& video { filter: grayscale(1); }\n}',
+  const root = 'player-stack:has([data-ps-id="ps-1"])';
+
+  it("wraps the css in @scope, then in a rule for the root with the root's own specificity", () => {
+    expect(scopeCustomCss("& video { filter: grayscale(1); }", root)).toBe(
+      `@scope (${root}) {\n:where(:scope):is(${root}) {\n& video { filter: grayscale(1); }\n}\n}`,
     );
   });
 
   it("preserves at-rules inside the wrapper", () => {
-    const css = "@media (min-width: 600px) { & .control { background: red; } }";
-    const out = scopeCustomCss(css, 'player-stack[data-ps-id="ps-2"]');
-    expect(out.startsWith('player-stack[data-ps-id="ps-2"] {')).toBe(true);
+    const out = scopeCustomCss(
+      "@media (min-width: 600px) { & .control { background: red; } }",
+      root,
+    );
+    expect(out.startsWith(`@scope (${root}) {`)).toBe(true);
     expect(out).toContain("@media (min-width: 600px)");
   });
 });

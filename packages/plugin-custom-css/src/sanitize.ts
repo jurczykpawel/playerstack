@@ -63,7 +63,7 @@ function usesOnlyAllowedFunctions(css: string): boolean {
   let inString: string | null = null;
   let name = "";
   for (let i = 0; i < css.length; i++) {
-    const ch = css[i];
+    const ch = css[i]!;
     if (inString) {
       if (ch === inString) inString = null;
       continue;
@@ -112,10 +112,11 @@ export function validateTokens(
 const ALLOWED_AT_RULE = /^@(media|supports|container|layer|keyframes|-webkit-keyframes)(?![\w-])/i;
 
 /**
- * Check that the CSS stays inside the scope wrapper: braces balance, strings
- * and comments close (a CSS string also ends at a newline, which would let a
- * later `}` close the wrapper), and every rule prelude is an allowed at-rule
- * or a selector that cannot reach outside the player.
+ * Check that the CSS cannot close the wrapper: braces balance, strings and
+ * comments close (a CSS string also ends at a newline, which would let a
+ * later `}` close it), `;`, `{` and `}` stay out of ( and [ blocks, and
+ * every at-rule is on the allowlist. Selectors are not inspected: `@scope`
+ * keeps every match inside the player.
  */
 function staysInScope(css: string): boolean {
   let depth = 0;
@@ -138,12 +139,7 @@ function staysInScope(css: string): boolean {
 
     if (inString) {
       if (ch === "\n" || ch === "\r" || ch === "\f") return false;
-      // The prelude keeps only the quotes: a string is one token in CSS, so
-      // brackets or & inside it must not count as selector structure.
-      if (ch === inString) {
-        inString = null;
-        prelude += ch;
-      }
+      if (ch === inString) inString = null;
       continue;
     }
 
@@ -158,7 +154,8 @@ function staysInScope(css: string): boolean {
     else if (brackets > 0 && (ch === "{" || ch === "}" || ch === ";")) return false;
 
     if (ch === "{") {
-      if (!isSafePrelude(prelude)) return false;
+      const text = prelude.trim();
+      if (text.startsWith("@") && !ALLOWED_AT_RULE.test(text)) return false;
       depth++;
       prelude = "";
     } else if (ch === "}" || ch === ";") {
@@ -172,33 +169,13 @@ function staysInScope(css: string): boolean {
 }
 
 /**
- * Inside the wrapper `&` is the player. A selector reaches outside it when
- * `&` sits inside a pseudo-class like `:not(&)`, or when a compound that
- * contains `&` is followed by a sibling combinator (`& ~ p`, `&:hover + p`,
- * or a bare `~ p`, which nesting reads as `& ~ p`).
- */
-function isSafePrelude(prelude: string): boolean {
-  const text = prelude.trim();
-  if (text.startsWith("@")) return ALLOWED_AT_RULE.test(text);
-  let parens = 0;
-  for (const ch of text) {
-    if (ch === "(") parens++;
-    else if (ch === ")") parens--;
-    else if (ch === "&" && parens > 0) return false;
-  }
-  let flat = text;
-  // A group becomes one placeholder character, so it still separates `&` from `~`.
-  while (/\([^()]*\)|\[[^[\]]*\]/.test(flat)) flat = flat.replace(/\([^()]*\)|\[[^[\]]*\]/g, "_");
-  return !flat.split(",").some((selector) => /^\s*[~+]|&[^\s>~+]*\s*[~+]/.test(selector));
-}
-
-/**
- * Wrap user CSS in a scope selector using native CSS Nesting (baseline 2023).
- * Inside the wrapper the user can write:
- *   - bare property declarations (style the player root itself)
- *   - `& selector` rules (style descendants)
- *   - at-rules like `@media`, `@supports`, `@keyframes`
+ * Wrap user CSS in `@scope (root)`: every rule inside can match only the
+ * player and its descendants, whatever its selector says. The inner rule
+ * targets the root with the root's own specificity (`:where(:scope)` adds
+ * none), so bare declarations style the player and `&` refers to it with the
+ * same weight as the earlier `root { ... }` nesting wrapper. Browsers without
+ * `@scope` drop the whole block.
  */
 export function scopeCustomCss(css: string, scope: string): string {
-  return `${scope} {\n${css}\n}`;
+  return `@scope (${scope}) {\n:where(:scope):is(${scope}) {\n${css}\n}\n}`;
 }

@@ -78,7 +78,7 @@ import { createCustomCssPlugin } from "@playerstack/plugin-custom-css";
 Playerstack.use(createCustomCssPlugin({ allowTrustedCss: true }));
 ```
 
-Raw CSS is auto-scoped to this player instance via CSS Nesting. Use `&` to target descendants. Without `acknowledgeTrusted: true` or the consent above, the raw CSS is dropped and a console warning is logged. CSS containing a backslash is always rejected.
+Raw CSS is scoped to this player instance with `@scope`. Use `&` to target descendants. Without `acknowledgeTrusted: true` or the consent above, the raw CSS is dropped and a console warning is logged. CSS containing a backslash is always rejected.
 
 Don't assemble `trustedCss` from CMS values, end-user input, or third-party API responses — wire those through `tokens` instead.
 
@@ -90,15 +90,17 @@ Don't assemble `trustedCss` from CMS values, end-user input, or third-party API 
 | -------------------- | ------------------------ | ------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | `enabled`            | `boolean`                | `false` | Plugin is a no-op unless `true`                                                                                                    |
 | `tokens`             | `Record<string, string>` | `{}`    | CSS custom properties. Keys must be `--ps-*`. Values are validated; entries that don't pass are silently dropped.                  |
-| `trustedCss`         | `string`                 | —       | Raw CSS, scoped to this player instance via CSS Nesting. Requires `acknowledgeTrusted: true` and owner consent.                    |
+| `trustedCss`         | `string`                 | —       | Raw CSS, scoped to this player instance with `@scope`. Requires `acknowledgeTrusted: true` and owner consent.                      |
 | `acknowledgeTrusted` | `boolean`                | `false` | Required to apply `trustedCss`. The verbose name is intentional.                                                                   |
 | `css`                | `string`                 | —       | _Deprecated._ Same shape as `trustedCss` but logs a warning. Still gated on `acknowledgeTrusted: true`. Removed in a future major. |
 
 ## How scoping works
 
-`trustedCss` is wrapped in `player-stack:has([data-ps-id="<unique-id>"]) { ... }` and injected as a `<style data-playerstack="custom-css">` in `<head>`. Each `<player-stack>` on the page gets its own scope so styles don't leak between instances. CSS that could style elements outside the player is dropped as a whole, with the same console warning as other rejected CSS: `&` inside a pseudo-class (`:not(&)`, `:is(&)`), a sibling combinator after the player or after a compound containing `&` (`& ~ p`, `&:hover + div`, or a bare `~ p`), `;`, `{` or `}` inside parentheses or brackets, a string or comment left open, and at-rules other than `@media`, `@supports`, `@container`, `@layer` and `@keyframes`.
+`trustedCss` is wrapped in `@scope (player-stack:has([data-ps-id="<unique-id>"])) { :where(:scope):is(player-stack:has([data-ps-id="<unique-id>"])) { ... } }` and injected as a `<style data-playerstack="custom-css">` in `<head>`. Each `<player-stack>` on the page gets its own scope, so styles never leak between instances. `@scope` lets every rule match only the player and its descendants, whatever the selector says: `& ~ p`, `:not(&)` or `html p` can style nothing outside the player. The inner rule has the same specificity as the earlier `player-stack:has(...) { ... }` wrapper (0-1-1 for the root, `& video` 0-1-2), so existing CSS keeps working. Browsers without `@scope` (Chrome/Edge before 118, Safari before 17.4, Firefox before 146) ignore `trustedCss` entirely; use `tokens` for theming that must work there.
 
-Because the wrapper uses native CSS Nesting (baseline since 2023, ~95% browser coverage), inside your CSS you can:
+The whole CSS is still dropped, with the same console warning as other rejected CSS, when it could break out of the wrapper or load something: an unbalanced `{` or `}`, `;`, `{` or `}` inside parentheses or brackets, a string or comment left open, a backslash, at-rules other than `@media`, `@supports`, `@container`, `@layer` and `@keyframes`, and any function outside the allowlist of value, colour, gradient, transform, filter, easing, grid, shape, selector and condition functions (so `url()`, `image()`, `image-set()`, `src()`, `cross-fade()`, `element()`, `paint()` and `attr()` are rejected). `tokens` values follow the same function allowlist.
+
+Inside the wrapper, CSS Nesting applies, so you can:
 
 ```css
 /* style the player root itself */

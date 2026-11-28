@@ -67,15 +67,17 @@ Embeds that set `trustedCss` (or the deprecated `css`) in `data-config` must add
 | -------------------- | ------------------------ | ------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | `enabled`            | `boolean`                | `false` | Plugin is a no-op unless `true`                                                                                                    |
 | `tokens`             | `Record<string, string>` | `{}`    | Safe theming. Keys must be `--ps-*`. Values are validated; unsafe entries silently dropped.                                        |
-| `trustedCss`         | `string`                 | —       | Raw CSS, scoped to this player instance via CSS Nesting. Requires `acknowledgeTrusted: true` and `data-allow-trusted-css`.         |
+| `trustedCss`         | `string`                 | —       | Raw CSS, scoped to this player instance with `@scope`. Requires `acknowledgeTrusted: true` and `data-allow-trusted-css`.           |
 | `acknowledgeTrusted` | `boolean`                | `false` | Required to apply `trustedCss`. The verbose name is intentional.                                                                   |
 | `css`                | `string`                 | —       | _Deprecated._ Same shape as `trustedCss` but logs a warning. Still gated on `acknowledgeTrusted: true`. Removed in a future major. |
 
 ## How scoping works
 
-`trustedCss` is wrapped in `player-stack:has([data-ps-id="<unique-id>"]) { ... }` and injected as a `<style data-playerstack="custom-css">` in `<head>`. Each `<player-stack>` on the page gets its own scope, so styles never leak between instances. CSS that could style elements outside the player is dropped as a whole, with the same console warning as other rejected CSS: `&` inside a pseudo-class (`:not(&)`, `:is(&)`), a sibling combinator after the player or after a compound containing `&` (`& ~ p`, `&:hover + div`, or a bare `~ p`), `;`, `{` or `}` inside parentheses or brackets, a string or comment left open, and at-rules other than `@media`, `@supports`, `@container`, `@layer` and `@keyframes`.
+`trustedCss` is wrapped in `@scope (player-stack:has([data-ps-id="<unique-id>"])) { :where(:scope):is(player-stack:has([data-ps-id="<unique-id>"])) { ... } }` and injected as a `<style data-playerstack="custom-css">` in `<head>`. Each `<player-stack>` on the page gets its own scope, so styles never leak between instances. `@scope` lets every rule match only the player and its descendants, whatever the selector says: `& ~ p`, `:not(&)` or `html p` can style nothing outside the player. The inner rule has the same specificity as the earlier `player-stack:has(...) { ... }` wrapper (0-1-1 for the root, `& video` 0-1-2), so existing CSS keeps working. Browsers without `@scope` (Chrome/Edge before 118, Safari before 17.4, Firefox before 146) ignore `trustedCss` entirely; use `tokens` for theming that must work there.
 
-The wrapper uses native CSS Nesting (browser baseline since 2023). Inside your CSS you can:
+The whole CSS is still dropped, with the same console warning as other rejected CSS, when it could break out of the wrapper or load something: an unbalanced `{` or `}`, `;`, `{` or `}` inside parentheses or brackets, a string or comment left open, a backslash, at-rules other than `@media`, `@supports`, `@container`, `@layer` and `@keyframes`, and any function outside the allowlist of value, colour, gradient, transform, filter, easing, grid, shape, selector and condition functions (so `url()`, `image()`, `image-set()`, `src()`, `cross-fade()`, `element()`, `paint()` and `attr()` are rejected). `tokens` values follow the same function allowlist.
+
+Inside the wrapper, CSS Nesting applies, so you can:
 
 ```css
 /* style the player root itself */
