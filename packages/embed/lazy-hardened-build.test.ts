@@ -71,6 +71,8 @@ it("ships hardened separately and keeps the open email configuration within its 
   // one end overlay at a time 20 B, 44 px targets 22 B, dismiss button style 22 B.
   // 2026-11-28, native video fullscreen without element fullscreen (+158 B in playerstack.min.js,
   // Bun 1.4.5, same method): 52,978 B / 49,056 B, limits rounded up to the next 100 B.
+  // 2026-11-28, the in-player preview <video> is muted before it connects (#43, +10 B in
+  // playerstack.min.js, Bun 1.4.5, same method): 52,988 B / 49,066 B, limits unchanged.
   expect(sizes.reduce((sum, size) => sum + size, 0)).toBeLessThanOrEqual(53000);
   expect(sizes.slice(0, -1).reduce((sum, size) => sum + size, 0)).toBeLessThanOrEqual(49100);
   // The card modes behind ctaEnd.at/atPercent/frequency ship separately.

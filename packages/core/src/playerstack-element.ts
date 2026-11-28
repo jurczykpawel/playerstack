@@ -291,6 +291,8 @@ export class PlayerstackElement extends HTMLElement {
       typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (preview?.enabled && !preview.src && config.preload !== "none" && !reducedMotion) {
       mediaEl.setAttribute("muted", "");
+      // A script-created <video> ignores the attribute until muted itself.
+      if (tag === "video") (mediaEl as HTMLVideoElement).muted = true;
       mediaEl.setAttribute("autoplay", "");
       if (preview.loopUntilInteraction !== false) {
         mediaEl.setAttribute("loop", "");
