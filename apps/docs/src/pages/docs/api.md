@@ -121,6 +121,8 @@ interface PlayerstackConfig {
   poster?: string;
   title?: string;
   preload?: "none" | "metadata" | "auto";
+  lang?: string; // language of the control labels
+  labels?: Record<string, string>; // labels for `lang`
   hls?: Record<string, unknown>; // hls.js options, see the sources plugin
   [key: string]: unknown; // plugin-specific slices
 }
@@ -136,6 +138,53 @@ Plugin-specific slices live alongside the core fields:
 - `ctaEnd` — for `cta-end`
 
 See each plugin's docs for its slice schema.
+
+## Control labels
+
+media-chrome ships English labels (more languages only as separate dictionaries, without Polish). To name the controls in your language, set `lang` and pass `labels`, keyed by the English media-chrome strings. Missing keys stay English; `labels` has no effect without `lang`. Labels are plain text; a value containing `<` is ignored. One language applies to the whole page, so use the same `lang` on every player. Plugin texts have their own options (`replayLabel`, `skipLabel`, `emailGate.messages`). `lang` and `labels` do not change which visible text a control shows.
+
+Polish, ready to copy:
+
+```json
+{
+  "lang": "pl",
+  "labels": {
+    "video player": "odtwarzacz wideo",
+    "Play": "Odtwórz",
+    "Pause": "Pauza",
+    "play": "odtwórz",
+    "pause": "wstrzymaj",
+    "Mute": "Wycisz",
+    "Unmute": "Włącz dźwięk",
+    "mute": "wycisz",
+    "unmute": "włącz dźwięk",
+    "seek": "przewijanie",
+    "playback time": "czas odtwarzania",
+    "{currentTime} of {totalTime}": "{currentTime} z {totalTime}",
+    "{time} remaining": "pozostało: {time}",
+    "video not loaded, unknown time.": "film niezaładowany, czas nieznany.",
+    "hour": "godz.",
+    "hours": "godz.",
+    "minute": "min",
+    "minutes": "min",
+    "second": "s",
+    "seconds": "s",
+    "chapter: {chapterName}": "rozdział: {chapterName}",
+    "Enter fullscreen mode": "Pełny ekran",
+    "Exit fullscreen mode": "Zamknij pełny ekran",
+    "enter fullscreen mode": "włącz pełny ekran",
+    "exit fullscreen mode": "wyłącz pełny ekran",
+    "Network Error": "Błąd sieci",
+    "Decode Error": "Błąd dekodowania",
+    "Source Not Supported": "Nieobsługiwane źródło",
+    "Encryption Error": "Błąd szyfrowania",
+    "A network error caused the media download to fail.": "Błąd sieci przerwał pobieranie filmu.",
+    "A media error caused playback to be aborted. The media could be corrupt or your browser does not support this format.": "Odtwarzanie przerwane. Plik może być uszkodzony albo przeglądarka nie obsługuje tego formatu.",
+    "An unsupported error occurred. The server or network failed, or your browser does not support this format.": "Nie udało się odtworzyć filmu. Zawiódł serwer lub sieć albo przeglądarka nie obsługuje tego formatu.",
+    "The media is encrypted and there are no keys to decrypt it.": "Film jest zaszyfrowany i brakuje klucza."
+  }
+}
+```
 
 ## Fullscreen
 

@@ -69,7 +69,7 @@ export function startTimedCta(
       button.className = "playerstack-cta-skip";
       button.textContent = cfg.skipLabel || "Skip";
       button.style.cssText =
-        "background:transparent;color:#fff;border:1px solid rgba(255,255,255,0.4);padding:8px 16px;border-radius:6px;cursor:pointer;";
+        "background:transparent;color:#fff;border:1px solid rgba(255,255,255,0.4);padding:8px 16px;border-radius:6px;cursor:pointer;min-height:44px;";
       button.addEventListener("click", skip);
       player.pause?.();
     }

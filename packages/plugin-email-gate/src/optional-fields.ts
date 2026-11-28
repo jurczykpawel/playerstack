@@ -60,11 +60,11 @@ export function renderFields(
     const row = document.createElement("div");
     row.style.cssText = "font-size:13px;text-align:left;";
     const label = document.createElement("label");
-    label.style.cssText = "display:flex;align-items:flex-start;gap:8px;cursor:pointer;";
+    label.style.cssText = "display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;";
     consentInput.type = "checkbox";
     consentInput.name = "marketingConsent";
     consentInput.required = cfg.marketingConsent.required === true;
-    consentInput.style.cssText = "flex-shrink:0;margin:3px 0 0;";
+    consentInput.style.cssText = "flex-shrink:0;margin:0;";
     const text = document.createElement("span");
     text.textContent = cfg.marketingConsent.text;
     label.append(consentInput, text);

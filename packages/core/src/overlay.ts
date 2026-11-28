@@ -1,3 +1,12 @@
+/**
+ * White or black text, whichever reads better on `--ps-accent`: the XYZ `y`
+ * channel is the relative luminance and at 0.179 both give the same contrast.
+ */
+export function onAccent(fallback: string): string {
+  const white = "clamp(0,(.179 - y)*10000,1)";
+  return `color(from var(--ps-accent,${fallback}) xyz-d65 calc(${white}*.9505) calc(${white}) calc(${white}*1.089))`;
+}
+
 interface Snapshot {
   inert: string | null;
   hidden: string | null;

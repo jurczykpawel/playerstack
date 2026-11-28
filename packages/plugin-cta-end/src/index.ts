@@ -136,7 +136,7 @@ function renderOverlay(
       link.target = "_blank";
       link.rel = "noopener noreferrer";
       link.style.cssText =
-        "background:var(--ps-accent,#008aff);color:#fff;padding:12px 24px;border-radius:6px;text-decoration:none;font-weight:600;";
+        "background:var(--ps-accent,#008aff);color:var(--ps-on-accent,#fff);padding:12px 24px;border-radius:6px;text-decoration:none;font-weight:600;min-height:44px;";
       link.addEventListener("click", () => {
         ctx.events.emit("cta:click", { label: cfg.button!.label, url: link.href });
       });
@@ -150,7 +150,7 @@ function renderOverlay(
     replay.className = "playerstack-cta-replay";
     replay.textContent = cfg.replayLabel || "Replay";
     replay.style.cssText =
-      "background:transparent;color:#fff;border:1px solid rgba(255,255,255,0.4);padding:8px 16px;border-radius:6px;cursor:pointer;";
+      "background:transparent;color:#fff;border:1px solid rgba(255,255,255,0.4);padding:8px 16px;border-radius:6px;cursor:pointer;min-height:44px;";
     replay.addEventListener("click", () => {
       ctx.events.emit("cta:replay", undefined);
       removeOverlay(ctx);

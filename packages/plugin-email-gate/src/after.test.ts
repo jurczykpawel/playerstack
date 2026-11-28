@@ -285,7 +285,7 @@ describe("email gate extensions", () => {
 });
 
 describe("email gate lifecycle and translated results", () => {
-  it("shows the full Polish submission lifecycle and a persistent success status", async () => {
+  it("shows the full Polish submission lifecycle and a success status", async () => {
     let resolveChallenge!: (response: Response) => void;
     let resolvePost!: (response: Response) => void;
     const first = new Promise<Response>((resolve) => {
@@ -334,6 +334,23 @@ describe("email gate lifecycle and translated results", () => {
     observer.disconnect();
     emailGatePlugin.destroy?.(ctx);
     expect(status.isConnected).toBe(false);
+  });
+  it("puts the success status over the video and removes it after five seconds", async () => {
+    vi.useFakeTimers();
+    try {
+      const ctx = context();
+      await emailGatePlugin.init(ctx);
+      submit(ctx);
+      const status = ctx.container.querySelector<HTMLElement>(".playerstack-email-gate-status")!;
+      expect(status.parentElement).toBe(ctx.container);
+      expect(status.style.position).toBe("absolute");
+      vi.advanceTimersByTime(4999);
+      expect(status.isConnected).toBe(true);
+      vi.advanceTimersByTime(1);
+      expect(status.isConnected).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
   });
   it.each([false, true])(
     "does not finish a pending request after dismissal or destroy (%s)",

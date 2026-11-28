@@ -11,6 +11,10 @@ export interface PlayerstackConfig {
    * or Web Audio.
    */
   crossorigin?: "anonymous" | "use-credentials";
+  /** Language of the control labels. media-chrome applies one language to the whole page. */
+  lang?: string;
+  /** Control labels for `lang`, keyed by the English media-chrome strings (e.g. `Play`). Plain text. */
+  labels?: Record<string, string>;
   /**
    * hls.js options for HLS sources, e.g. `abrEwmaDefaultEstimate` to choose the
    * starting quality. Only number and boolean values reach hls.js.

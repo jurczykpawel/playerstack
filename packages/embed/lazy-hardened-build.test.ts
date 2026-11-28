@@ -64,8 +64,13 @@ it("ships hardened separately and keeps the open email configuration within its 
   // playerstack-plugin-email-gate.js; main -2 B from chunk hashes; Bun 1.4.5, same method):
   // 52,507 B / 48,691 B, first limit rounded up to the next 100 B (core +59, sources +19,
   // email-gate +29 since 52,402 B).
-  expect(sizes.reduce((sum, size) => sum + size, 0)).toBeLessThanOrEqual(52600);
-  expect(sizes.slice(0, -1).reduce((sum, size) => sum + size, 0)).toBeLessThanOrEqual(48700);
+  // 2026-11-28, overlay fixes and control labels (+312 B on 52,508 B, same method):
+  // 52,820 B / 48,898 B, limits rounded up to the next 100 B. Cost with email-gate, each
+  // measured by removing that part alone (the parts share gzip matches, so they do not add up):
+  // accent text contrast 111 B, plain-text control labels 68 B, visible success status 59 B,
+  // one end overlay at a time 20 B, 44 px targets 22 B, dismiss button style 22 B.
+  expect(sizes.reduce((sum, size) => sum + size, 0)).toBeLessThanOrEqual(52900);
+  expect(sizes.slice(0, -1).reduce((sum, size) => sum + size, 0)).toBeLessThanOrEqual(48900);
   // The card modes behind ctaEnd.at/atPercent/frequency ship separately.
   const timed = "playerstack-cta-end-timed.js";
   expect(sources(timed).some((source) => source.endsWith("timed.ts"))).toBe(true);
