@@ -18,6 +18,7 @@ import { isSafeHttpUrl } from "./safe-html";
 import { onAccent } from "./overlay";
 import { ensureMediaElement, type MediaElementTag } from "./providers";
 import { detectElementTag } from "./element-tag";
+import { enterNativeFullscreen, type NativeFullscreenMedia } from "./native-fullscreen";
 
 const OBSERVED_ATTRS = ["src", "poster", "title", "preload"] as const;
 
@@ -95,6 +96,24 @@ export class PlayerstackElement extends HTMLElement {
       return;
     }
     this.mediaPlayer.setAttribute(name, value);
+  }
+
+  /** The fullscreen button calls this; without element fullscreen the video goes instead. */
+  override async requestFullscreen(options?: FullscreenOptions): Promise<void> {
+    const request: HTMLElement["requestFullscreen"] | undefined =
+      super.requestFullscreen ??
+      (this as { webkitRequestFullScreen?: HTMLElement["requestFullscreen"] })
+        .webkitRequestFullScreen;
+    const video = this.mediaPlayer as NativeFullscreenMedia | null;
+    if (!video?.webkitEnterFullscreen) return request?.call(this, options);
+    const doc = document as Document & { webkitFullscreenEnabled?: boolean };
+    if (!request || !(doc.fullscreenEnabled || doc.webkitFullscreenEnabled))
+      return enterNativeFullscreen(video);
+    try {
+      await request.call(this, options);
+    } catch {
+      return enterNativeFullscreen(video);
+    }
   }
 
   private async boot(restartConfig?: PlayerstackConfig): Promise<void> {
@@ -314,6 +333,8 @@ const DEFAULT_STYLES =
   "player-stack{display:block;position:relative;width:100%;aspect-ratio:16/9;background:#000;" +
   "overflow:hidden;" +
   `--ps-on-accent:${onAccent("#008aff")}}` +
+  // YouTube, Vimeo and Wistia on iPhones without element fullscreen: no dead button.
+  "player-stack media-fullscreen-button[mediafullscreenunavailable]{display:none}" +
   // One overlay at a time: the end card waits behind a higher layer.
   "player-stack>.playerstack-cta[inert]{visibility:hidden}player-stack media-controller{display:block;width:100%;height:100%;" +
   "--media-primary-color:var(--ps-accent,#008aff)}player-stack video,player-stack youtube-video," +

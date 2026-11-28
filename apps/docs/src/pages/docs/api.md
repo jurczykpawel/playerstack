@@ -190,7 +190,7 @@ Polish, ready to copy:
 
 The fullscreen button makes the whole `<player-stack>` fullscreen, so everything mounted inside it (watermark, action bar, end card, email gate, intro card, your own plugin overlays on `ctx.container`) stays visible. Elements placed outside the player, such as the `chapters` list and the `yt-subscribe` bar, are not shown. Page CSS for fullscreen should target `player-stack:fullscreen` (not `media-controller:fullscreen`); decorations set on `player-stack`, such as `border-radius`, also apply there unless you reset them.
 
-On iPhone, Safari offers only the native fullscreen of the video itself, which hides every HTML overlay. Overlays are visible there only while the video plays inline.
+Where the browser has no element fullscreen (iPhones that offer it only for video) or rejects the request, the same button, and `requestFullscreen()` on `<player-stack>`, opens the video's own native fullscreen. That mode hides every HTML overlay, so overlays are visible there only while the video plays inline. If the video has not loaded yet, the click starts it and fullscreen opens once its metadata arrives. YouTube, Vimeo and Twitch embeds have no such mode, so the button is hidden for them there. Safari on iOS 26.5 does make the whole player fullscreen, overlays included (measured in the iOS Simulator).
 
 ## PluginRegistry
 

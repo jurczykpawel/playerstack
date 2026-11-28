@@ -69,8 +69,10 @@ it("ships hardened separately and keeps the open email configuration within its 
   // measured by removing that part alone (the parts share gzip matches, so they do not add up):
   // accent text contrast 111 B, plain-text control labels 68 B, visible success status 59 B,
   // one end overlay at a time 20 B, 44 px targets 22 B, dismiss button style 22 B.
-  expect(sizes.reduce((sum, size) => sum + size, 0)).toBeLessThanOrEqual(52900);
-  expect(sizes.slice(0, -1).reduce((sum, size) => sum + size, 0)).toBeLessThanOrEqual(48900);
+  // 2026-11-28, native video fullscreen without element fullscreen (+158 B in playerstack.min.js,
+  // Bun 1.4.5, same method): 52,978 B / 49,056 B, limits rounded up to the next 100 B.
+  expect(sizes.reduce((sum, size) => sum + size, 0)).toBeLessThanOrEqual(53000);
+  expect(sizes.slice(0, -1).reduce((sum, size) => sum + size, 0)).toBeLessThanOrEqual(49100);
   // The card modes behind ctaEnd.at/atPercent/frequency ship separately.
   const timed = "playerstack-cta-end-timed.js";
   expect(sources(timed).some((source) => source.endsWith("timed.ts"))).toBe(true);
