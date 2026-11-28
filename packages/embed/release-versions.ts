@@ -95,8 +95,10 @@ function validate(manifest: unknown): VersionManifest {
 /**
  * Downloads every version the live site lists into `dist/v/`, verifying each
  * file against its SRI hash, and writes the merged manifest. A missing
- * manifest (404) starts the history; any other failure aborts the deploy so
- * published versions are never dropped silently.
+ * manifest starts the history: a 404, or an HTML page (Pages serves the home
+ * page for unknown paths while the site has no 404.html). Any other failure,
+ * including a manifest that is not valid JSON, aborts the deploy so published
+ * versions are never dropped silently.
  */
 export async function carryVersions(
   dist: string,
@@ -106,12 +108,19 @@ export async function carryVersions(
   const current = JSON.parse(readFileSync(manifestPath(dist), "utf8")) as VersionManifest;
   const entry = current.versions[0]!;
   const res = await fetchFn(new URL("/v/versions.json", origin));
-  if (res.status === 404) {
+  const html = (res.headers.get("content-type") ?? "").startsWith("text/html");
+  if (res.status === 404 || (res.ok && html)) {
     console.warn(`[versions] ${origin} has no manifest yet; starting with ${entry.id}`);
     return current;
   }
   if (!res.ok) throw new Error(`cannot read published manifest: HTTP ${res.status}`);
-  const live = validate(await res.json());
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(await res.text());
+  } catch {
+    throw new Error("published manifest is not valid JSON");
+  }
+  const live = validate(parsed);
 
   const merged: VersionEntry[] = [];
   for (const old of live.versions) {
