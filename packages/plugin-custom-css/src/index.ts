@@ -13,7 +13,7 @@ export interface CustomCssConfig {
    */
   tokens?: Record<string, string>;
   /**
-   * Raw CSS, auto-scoped to this player instance via CSS Nesting. Treated
+   * Raw CSS, scoped to this player instance with `@scope`. Treated
    * as developer-authored code — requires `acknowledgeTrusted: true` and the
    * site owner's consent (`data-allow-trusted-css` on the PlayerStack script
    * tag, or `createCustomCssPlugin({ allowTrustedCss: true })`); otherwise the
@@ -127,7 +127,7 @@ function applyTrustedCss(
     ownsId = true;
   }
 
-  const scoped = scopeCustomCss(safe, `player-stack:has([${PS_ID_ATTR}="${id}"])`);
+  const scoped = scopeCustomCss(safe, `player-stack:has([${PS_ID_ATTR}="${CSS.escape(id)}"])`);
   const styleEl = document.createElement("style");
   styleEl.dataset.playerstack = STYLE_MARKER;
   styleEl.dataset.psId = id;

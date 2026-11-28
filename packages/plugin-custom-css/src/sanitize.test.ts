@@ -60,29 +60,26 @@ describe("sanitizeCustomCss", () => {
     expect(sanitizeCustomCss("& video { width: 100%; } /* open")).toBeNull();
   });
 
-  it("returns null for selectors that reach elements outside the player", () => {
+  it("keeps any selector: @scope, not this check, keeps it inside the player", () => {
     for (const css of [
       ":not(&):is(#site-header) { visibility: hidden }",
       ":is(&) p { color: red }",
-      ":where(.x, &) p { color: red }",
       "& ~ p { color: red }",
-      "&+div { color: red }",
-      "& video { color: red } ~ footer { color: red }",
       "+ div { color: red }",
-      "& video, ~ aside { color: red }",
-      "@media (min-width: 1px) { :not(&) { color: red } }",
       "&:not(._) ~ #after { color: red }",
-      "&:where(*) + #after { color: red }",
-      "&.x~* { color: red }",
       ".dark & ~ p { color: red }",
+      ':is(#x):not([x=")"], &) { display: none }',
+      "@media (min-width: 1px) { :not(&) { color: red } }",
+    ]) {
+      expect(sanitizeCustomCss(css), css).toBe(css);
+    }
+  });
+
+  it("returns null when ; { or } inside brackets could desynchronise the wrapper", () => {
+    for (const css of [
       ":is(:not(&),;):is(#target) { color: red }",
-      ":where(:not(&),;)#target { color: red }",
       ":is(:not(&),[;]):is(#target) { color: red }",
       ":is(a{}) { color: red }",
-      ':is(#x):not([x=")"], &) { display: none }',
-      ":not([x=')'],&):is(h1)::before { content: 'x' }",
-      '&:not([x="a b ( [c"]) ~ p { color: red }',
-      "&:not([x='(']) + p { color: red }",
       "@media-x (min-width: 1px) { & video { color: red } }",
     ]) {
       expect(sanitizeCustomCss(css), css).toBeNull();
@@ -129,6 +126,37 @@ describe("sanitizeCustomCss", () => {
     expect(sanitizeCustomCss('@charset "utf-8";')).toBeNull();
   });
 
+  it("returns null for functions outside the allowlist", () => {
+    for (const css of [
+      "& video { background: src('https://example.com/p.png') }",
+      "& video { background: image('https://example.com/p.png') }",
+      "& video { background: -webkit-image-set('p.png' 1x) }",
+      "& video { background: cross-fade(red, blue) }",
+      "& video { background: paint(x) }",
+      "& video { background: element(#x) }",
+      "& video { content: attr(title) }",
+      "& video { background: url/**/(x.png) }",
+    ]) {
+      expect(sanitizeCustomCss(css), css).toBeNull();
+    }
+  });
+
+  it("keeps allowlisted functions and function names inside strings", () => {
+    for (const css of [
+      "& video { color: color-mix(in oklch, var(--ps-accent), rgb(0 0 0 / 50%)) }",
+      "& video { transform: translate(-50%, calc(1px + 2%)) rotate(1turn) scale(1.1) }",
+      "& video { background: linear-gradient(90deg, hsl(0 0% 0%), oklch(0.7 0.1 200)) }",
+      "& video { filter: drop-shadow(0 0 2px #000) blur(1px); width: clamp(1px, 50%, 2px) }",
+      "& video { transition: opacity 1s cubic-bezier(0.2, 0, 0, 1) }",
+      "& li:nth-child(2n + 1):not(.x):is(.a, .b):where(.c):has(> img) { margin: 0 }",
+      "& video::after { content: 'url(x) src(y)' }",
+      "@supports selector(:has(a)) and (display: grid) { & video { display: block } }",
+      "@container style(--ps-compact: 1) { & video { width: 50% } }",
+    ]) {
+      expect(sanitizeCustomCss(css), css).toBe(css);
+    }
+  });
+
   it("returns null for any input containing a backslash", () => {
     expect(
       sanitizeCustomCss("#x { background-image: u\\72l(https://example.com/p.png); }"),
@@ -168,6 +196,16 @@ describe("validateTokenValue", () => {
   });
 });
 
+describe("validateTokenValue functions", () => {
+  it("accepts allowlisted functions and rejects the rest", () => {
+    expect(validateTokenValue("color-mix(in srgb, #fff 20%, transparent)")).toBe(true);
+    expect(validateTokenValue("calc(var(--ps-gap) * 2)")).toBe(true);
+    expect(validateTokenValue("src('https://example.com/p.png')")).toBe(false);
+    expect(validateTokenValue("image('https://example.com/p.png')")).toBe(false);
+    expect(validateTokenValue("attr(title)")).toBe(false);
+  });
+});
+
 describe("validateTokens", () => {
   it("keeps only --ps-* names with values that pass validateTokenValue", () => {
     const out = validateTokens({
@@ -192,17 +230,20 @@ describe("validateTokens", () => {
 });
 
 describe("scopeCustomCss", () => {
-  it("wraps the css in the given scope using CSS Nesting", () => {
-    const css = "& video { filter: grayscale(1); }";
-    expect(scopeCustomCss(css, 'player-stack[data-ps-id="ps-1"]')).toBe(
-      'player-stack[data-ps-id="ps-1"] {\n& video { filter: grayscale(1); }\n}',
+  const root = 'player-stack:has([data-ps-id="ps-1"])';
+
+  it("wraps the css in @scope, then in a rule for the root with the root's own specificity", () => {
+    expect(scopeCustomCss("& video { filter: grayscale(1); }", root)).toBe(
+      `@scope (${root}) {\n:where(:scope):is(${root}) {\n& video { filter: grayscale(1); }\n}\n}`,
     );
   });
 
   it("preserves at-rules inside the wrapper", () => {
-    const css = "@media (min-width: 600px) { & .control { background: red; } }";
-    const out = scopeCustomCss(css, 'player-stack[data-ps-id="ps-2"]');
-    expect(out.startsWith('player-stack[data-ps-id="ps-2"] {')).toBe(true);
+    const out = scopeCustomCss(
+      "@media (min-width: 600px) { & .control { background: red; } }",
+      root,
+    );
+    expect(out.startsWith(`@scope (${root}) {`)).toBe(true);
     expect(out).toContain("@media (min-width: 600px)");
   });
 });

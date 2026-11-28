@@ -200,7 +200,7 @@ describe("customCssPlugin", () => {
       const style = document.head.querySelector(
         'style[data-playerstack="custom-css"]',
       ) as HTMLStyleElement;
-      expect(style.textContent).toContain(`player-stack:has([data-ps-id="${id}"])`);
+      expect(style.textContent).toContain(`@scope (player-stack:has([data-ps-id="${id}"]))`);
     });
 
     it("does not apply trustedCss without acknowledgeTrusted, and warns", async () => {
@@ -330,6 +330,23 @@ describe("customCssPlugin", () => {
       'style[data-playerstack="custom-css"]',
     ) as HTMLStyleElement;
     expect(style.textContent).toContain('player-stack:has([data-ps-id="ps-existing"])');
+  });
+
+  it("escapes an existing data-ps-id before writing it into the selector", async () => {
+    const ctx = makeContext({
+      customCss: {
+        enabled: true,
+        trustedCss: "& video { opacity: 0.5 }",
+        acknowledgeTrusted: true,
+      },
+    });
+    ctx.mediaPlayer.setAttribute("data-ps-id", 'x"]) , html');
+    await customCssPlugin.init(ctx);
+    const style = document.head.querySelector(
+      'style[data-playerstack="custom-css"]',
+    ) as HTMLStyleElement;
+    expect(style.textContent).toContain(`[data-ps-id="${CSS.escape('x"]) , html')}"]`);
+    expect(style.textContent).not.toContain('"]) , html');
   });
 
   it("does not strip the data-ps-id on destroy if another plugin or external code set it", async () => {
