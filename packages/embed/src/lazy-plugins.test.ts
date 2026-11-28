@@ -187,10 +187,14 @@ describe("conditional standalone plugins", () => {
         throw new Error("init failed");
       },
     });
-    await expect(initialize(createLazyPlugins(source(), importer), ctx)).rejects.toThrow(
-      "init failed",
-    );
-    expect(onError).not.toHaveBeenCalled();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    await initialize(createLazyPlugins(source(), importer), ctx);
+    expect(onError).toHaveBeenCalledTimes(1);
+    expect(onError.mock.calls[0]![0].detail).toMatchObject({
+      reason: "plugin-init",
+      plugin: "cta-end",
+    });
+    vi.mocked(console.error).mockRestore();
   });
   it("does not initialize a removed player after its download completes", async () => {
     let resolve!: (plugin: PlayerstackPlugin) => void;

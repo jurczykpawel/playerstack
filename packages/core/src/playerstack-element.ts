@@ -12,7 +12,7 @@ import "media-chrome/dist/media-fullscreen-button.js";
 
 import { createEventBus, type EventBus } from "./events";
 import { createInlineConfigProvider, type ConfigProvider, type PlayerstackConfig } from "./config";
-import { createPluginRegistry, type PlayerstackPlugin } from "./plugins";
+import { createPluginRegistry, dispatchPlayerError, type PlayerstackPlugin } from "./plugins";
 import { isSafeHttpUrl } from "./safe-html";
 import { ensureMediaElement, type MediaElementTag } from "./providers";
 
@@ -165,18 +165,12 @@ export class PlayerstackElement extends HTMLElement {
     }
 
     this.destroyRegistry = () => registry.destroy();
-    let pluginsOk = true;
-    try {
-      await registry.init({
-        events,
-        container: this,
-        mediaPlayer: mediaEl,
-        config,
-      });
-    } catch (err) {
-      pluginsOk = false;
-      console.error("[playerstack] plugin init failed:", err);
-    }
+    const pluginsOk = await registry.init({
+      events,
+      container: this,
+      mediaPlayer: mediaEl,
+      config,
+    });
 
     if (generation !== this.bootGeneration) return;
     this.initializing = false;
@@ -211,12 +205,7 @@ export class PlayerstackElement extends HTMLElement {
 
   private providerFailed(tag: MediaElementTag, err: Error): void {
     console.error(`[playerstack] could not load <${tag}>:`, err.message);
-    this.dispatchEvent(
-      new CustomEvent("playerstack:error", {
-        bubbles: true,
-        detail: { reason: "provider-load", tag, error: err },
-      }),
-    );
+    dispatchPlayerError(this, { reason: "provider-load", tag, error: err });
   }
 
   private applyPendingAttrs(config: PlayerstackConfig): PlayerstackConfig {

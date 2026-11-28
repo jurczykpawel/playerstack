@@ -87,6 +87,42 @@ describe("createPluginRegistry", () => {
     expect(order).toEqual(["slow", "fast"]);
   });
 
+  it("a plugin whose init throws does not stop the plugins after it", async () => {
+    const reg = createPluginRegistry();
+    const container = document.createElement("player-stack");
+    const errors: CustomEvent[] = [];
+    container.addEventListener("playerstack:error", (e) => errors.push(e as CustomEvent));
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+    const boom = new Error("bad preview.threshold");
+    const later = plugin("email-gate");
+    reg.register(plugin("autopreview", { init: () => Promise.reject(boom) }));
+    reg.register(later);
+
+    await expect(reg.init({ container } as unknown as PlayerstackContext)).resolves.toBe(false);
+
+    expect(later.init).toHaveBeenCalledTimes(1);
+    expect(errors).toHaveLength(1);
+    expect(errors[0]!.bubbles).toBe(true);
+    expect(errors[0]!.detail).toEqual({
+      reason: "plugin-init",
+      plugin: "autopreview",
+      error: boom,
+    });
+    expect(consoleError).toHaveBeenCalledWith(
+      '[playerstack] plugin "autopreview" init failed:',
+      boom,
+    );
+    consoleError.mockRestore();
+  });
+
+  it("init resolves true when every plugin starts", async () => {
+    const reg = createPluginRegistry();
+    reg.register(plugin("a"));
+    await expect(
+      reg.init({ container: document.createElement("div") } as unknown as PlayerstackContext),
+    ).resolves.toBe(true);
+  });
+
   it("destroy calls plugin.destroy in reverse registration order", async () => {
     const reg = createPluginRegistry();
     const order: string[] = [];
