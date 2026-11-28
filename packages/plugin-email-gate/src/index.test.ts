@@ -187,6 +187,9 @@ describe("emailGatePlugin", () => {
       ["javascript:x", "https://example.com/c"],
       ["https://example.com/w", "javascript:x"],
       ["/relative/webhook", "/relative/challenge"],
+      ["http://api.example/lead", "https://api.example/challenge"],
+      ["https://api.example/lead", "http://api.example/challenge"],
+      ["http://localhost.evil.example/lead", "https://api.example/challenge"],
     ];
     for (const [webhookUrl, challengeUrl] of cases) {
       document.body.innerHTML = "";
@@ -199,6 +202,21 @@ describe("emailGatePlugin", () => {
     expect(errSpy).toHaveBeenCalled();
     errSpy.mockRestore();
   });
+
+  it.each([
+    ["http://localhost:8787/lead", "http://localhost:8787/challenge"],
+    ["http://127.0.0.1:5180/lead", "http://[::1]:5180/challenge"],
+  ])(
+    "accepts plain http only on loopback for local development: %s",
+    async (webhookUrl, challengeUrl) => {
+      document.body.innerHTML = "";
+      const ctx = makeContext({
+        emailGate: { enabled: true, at: "before", webhookUrl, challengeUrl },
+      });
+      await emailGatePlugin.init(ctx);
+      expect(ctx.container.querySelector(".playerstack-email-gate")).not.toBeNull();
+    },
+  );
 
   it("destroy removes the overlay", async () => {
     const ctx = makeContext({ emailGate: { enabled: true, at: "before" } });

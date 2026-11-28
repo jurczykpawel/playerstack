@@ -12,7 +12,7 @@ const flat = {
   salt: "s",
   signature: "sig",
 };
-async function run(body: unknown, extra: Record<string, unknown> = {}) {
+async function run(body: unknown, extra: Record<string, unknown> = {}, src = "movie.mp4") {
   const fetcher = vi
     .fn()
     .mockResolvedValueOnce(Response.json(body))
@@ -31,7 +31,7 @@ async function run(body: unknown, extra: Record<string, unknown> = {}) {
     mediaPlayer,
     events: createEventBus(),
     config: {
-      src: "movie.mp4",
+      src,
       emailGate: {
         enabled: true,
         remember: false,
@@ -96,9 +96,28 @@ describe("challengeMode", () => {
     { ...flat, algorithm: "MD5" },
     { ...flat, signature: "" },
     { ...flat, maxnumber: -1 },
+    { ...flat, maxnumber: 10_000_001 },
   ])("altcha mode rejects malformed challenge %#", async (body) => {
     const { fetcher, emitted } = await run(body, { challengeMode: "altcha" });
     expect(fetcher).toHaveBeenCalledOnce();
     expect(emitted).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["https://cdn.example/v.mp4?token=secret&Expires=1#t=5", "https://cdn.example/v.mp4"],
+    [
+      "https://www.youtube.com/watch?v=dQw4w9WgXcQ&si=track",
+      "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    ],
+    ["https://player.twitch.tv/?video=123&parent=x", "https://player.twitch.tv/?video=123"],
+    ["https://vimeo.com/123456789?h=privatehash", "https://vimeo.com/123456789"],
+  ])("sends the video address without signing parameters: %s", async (src, expected) => {
+    const { fetcher } = await run(flat, { challengeMode: "altcha" }, src);
+    expect(JSON.parse(fetcher.mock.calls[1]![1].body).src).toBe(expected);
+  });
+
+  it("solves a challenge at the upper difficulty bound", async () => {
+    const { emitted } = await run({ ...flat, maxnumber: 10_000_000 }, { challengeMode: "altcha" });
+    expect(emitted).toHaveBeenCalledOnce();
   });
 });

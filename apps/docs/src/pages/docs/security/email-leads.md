@@ -29,7 +29,7 @@ Return a wrapped challenge, with `nonce` at the top level:
 }
 ```
 
-`algorithm` supports `SHA-1`, `SHA-256`, or `SHA-512`; `maxnumber` is optional. A flat challenge or missing nonce is not accepted. Store an expiry with each nonce and align it with challenge expiry. The duration is a backend policy (Mailstack: approximately ten minutes), not a lifetime supplied by the browser.
+`algorithm` supports `SHA-1`, `SHA-256`, or `SHA-512`; `maxnumber` is optional and at most 10,000,000. Both endpoints must be `https:` (`http:` only on loopback for local development). A flat challenge or missing nonce is not accepted. Store an expiry with each nonce and align it with challenge expiry. The duration is a backend policy (Mailstack: approximately ten minutes), not a lifetime supplied by the browser.
 
 The browser solves the challenge and sends `POST <webhookUrl>`. The POST omits credentials (cookies) and sends `Content-Type: application/json`:
 

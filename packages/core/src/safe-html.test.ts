@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildSafeCtaUrl, isSafeHttpUrl, sanitizeHtml } from "./safe-html";
+import { buildSafeCtaUrl, isSafeHttpUrl, sanitizeHtml, srcWithoutSecrets } from "./safe-html";
 
 describe("isSafeHttpUrl", () => {
   it("returns true for http and https URLs", () => {
@@ -147,5 +147,22 @@ describe("buildSafeCtaUrl", () => {
     expect(buildSafeCtaUrl(undefined)).toBeNull();
     expect(buildSafeCtaUrl("")).toBeNull();
     expect(buildSafeCtaUrl(null)).toBeNull();
+  });
+});
+
+describe("srcWithoutSecrets", () => {
+  it.each([
+    ["https://cdn.example/v.mp4?token=a&Expires=1&Signature=b#t=5", "https://cdn.example/v.mp4"],
+    ["https://b.example/p.m3u8?X-Amz-Signature=x&X-Amz-Credential=y", "https://b.example/p.m3u8"],
+    [
+      "https://www.youtube.com/watch?v=dQw4w9WgXcQ&si=x",
+      "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    ],
+    ["https://player.twitch.tv/?channel=abc&parent=x", "https://player.twitch.tv/?channel=abc"],
+    ["https://vimeo.com/1?h=hash", "https://vimeo.com/1"],
+    ["movie.mp4?token=a", "movie.mp4"],
+    ["https://cdn.example/v.mp4", "https://cdn.example/v.mp4"],
+  ])("%s -> %s", (src, expected) => {
+    expect(srcWithoutSecrets(src)).toBe(expected);
   });
 });

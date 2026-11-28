@@ -1,4 +1,9 @@
-import { isSafeHttpUrl, type PlayerstackPlugin, type PlayerstackContext } from "@playerstack/core";
+import {
+  isSafeHttpUrl,
+  srcWithoutSecrets,
+  type PlayerstackPlugin,
+  type PlayerstackContext,
+} from "@playerstack/core";
 import { trackWatchTime } from "./watch-time";
 
 export type { WatchProgress } from "./watch-time";
@@ -79,7 +84,8 @@ export const analyticsPlugin: PlayerstackPlugin = {
       return;
     }
 
-    const send = (event: string, data: object = {}, src = ctx.config.src) => {
+    const send = (event: string, data: object = {}, rawSrc = ctx.config.src) => {
+      const src = srcWithoutSecrets(rawSrc);
       const payload = { ...data, ...customProps };
       if (cfg.debug || provider === "console") {
         console.log("[playerstack:analytics]", event, {
@@ -111,7 +117,8 @@ export const analyticsPlugin: PlayerstackPlugin = {
     const busEvents = cfg.forwardBusEvents ?? DEFAULT_BUS_EVENTS;
     const busUnsubscribers = busEvents.map((name) =>
       ctx.events.on(name as never, (payload: unknown) => {
-        const data =
+        // The e-mail from email-gate:submit is personal data, never an analytics field.
+        const { email: _email, ...data } =
           payload && typeof payload === "object" ? (payload as Record<string, unknown>) : {};
         send(name, data);
       }),

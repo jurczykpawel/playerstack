@@ -90,6 +90,44 @@ describe("analyticsPlugin", () => {
     expect(payload.data.label).toBe("Buy");
   });
 
+  it("never forwards the viewer's e-mail address from a bus event", async () => {
+    const ctx = makeContext({
+      analytics: {
+        enabled: true,
+        endpoint: "https://example.com/api/track",
+        forwardBusEvents: ["email-gate:submit"],
+      },
+    });
+    await analyticsPlugin.init(ctx);
+    ctx.events.emit(
+      "email-gate:submit" as never,
+      { email: "viewer@example.com", product: "Demo" } as never,
+    );
+    const payload = JSON.parse(beaconMock.mock.calls[0]![1] as string);
+    expect(payload.data).toEqual({ product: "Demo" });
+  });
+
+  it("never hands the e-mail address to gtag", async () => {
+    const ctx = makeContext({
+      analytics: { enabled: true, provider: "gtag", forwardBusEvents: ["email-gate:submit"] },
+    });
+    await analyticsPlugin.init(ctx);
+    ctx.events.emit("email-gate:submit" as never, { email: "viewer@example.com" } as never);
+    expect(gtagMock).toHaveBeenCalledWith("event", "email-gate:submit", {});
+  });
+
+  it("sends the video address without signing parameters", async () => {
+    const ctx = makeContext({
+      src: "https://cdn.example/v.mp4?token=secret&Expires=1",
+      analytics: { enabled: true, endpoint: "https://example.com/api/track" },
+    });
+    await analyticsPlugin.init(ctx);
+    ctx.events.emit("cta:click", { label: "Buy", url: "https://example.com/buy" });
+    expect(JSON.parse(beaconMock.mock.calls[0]![1] as string).src).toBe(
+      "https://cdn.example/v.mp4",
+    );
+  });
+
   it("forwards thumb:click and cta:replay events", async () => {
     const ctx = makeContext({
       analytics: { enabled: true, endpoint: "https://example.com/api/track" },

@@ -1,15 +1,20 @@
 import type { LeadsChallenge, LeadsSubmission } from "./types";
 import { solveChallenge } from "altcha-lib";
+import { srcWithoutSecrets } from "@playerstack/core/safe-html";
 import type { EmailGateConfig } from "./index";
 
 type Altcha = LeadsChallenge["altcha"];
+/** Ten times altcha-lib's default `maxNumber` (1,000,000). */
+const MAX_NUMBER = 10_000_000;
 function isAltcha(altcha: unknown): altcha is Altcha {
   if (!altcha || typeof altcha !== "object") return false;
   const { algorithm, challenge, salt, signature, maxnumber } = altcha as Partial<Altcha>;
   return (
     ["SHA-1", "SHA-256", "SHA-512"].includes(algorithm!) &&
     [challenge, salt, signature].every((field) => typeof field === "string" && field.length > 0) &&
-    (maxnumber === undefined || (Number.isSafeInteger(maxnumber) && maxnumber >= 0))
+    // An upper bound keeps a hostile challenge server from pinning the viewer's CPU.
+    (maxnumber === undefined ||
+      (Number.isSafeInteger(maxnumber) && maxnumber >= 0 && maxnumber <= MAX_NUMBER))
   );
 }
 
@@ -94,7 +99,7 @@ export async function submitChallenge(args: HardenedArgs): Promise<void> {
   };
   const submission: LeadsSubmission = {
     email,
-    src,
+    src: srcWithoutSecrets(src),
     ...consent,
     ...(cfg.product === undefined ? {} : { product: cfg.product }),
     ...(challenge.nonce === undefined ? {} : { nonce: challenge.nonce }),
