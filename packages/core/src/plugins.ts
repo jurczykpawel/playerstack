@@ -17,8 +17,13 @@ export interface PlayerstackPlugin {
 export interface PluginRegistry {
   register(plugin: PlayerstackPlugin): void;
   list(): readonly PlayerstackPlugin[];
-  init(ctx: PlayerstackContext): Promise<void>;
+  /** Resolves `false` when a plugin's init threw; the remaining plugins still start. */
+  init(ctx: PlayerstackContext): Promise<boolean>;
   destroy(): void;
+}
+
+export function dispatchPlayerError(target: EventTarget, detail: Record<string, unknown>): void {
+  target.dispatchEvent(new CustomEvent("playerstack:error", { bubbles: true, detail }));
 }
 
 export function createPluginRegistry(): PluginRegistry {
@@ -38,17 +43,25 @@ export function createPluginRegistry(): PluginRegistry {
     return plugins;
   }
 
-  async function init(ctx: PlayerstackContext): Promise<void> {
+  async function init(ctx: PlayerstackContext): Promise<boolean> {
     if (initialized) {
       throw new Error("[playerstack] plugin registry already initialized — call destroy() first");
     }
     const currentGeneration = ++generation;
     initialized = true;
     lastContext = ctx;
+    let ok = true;
     for (const plugin of plugins) {
-      if (generation !== currentGeneration) return;
-      await plugin.init(ctx);
+      if (generation !== currentGeneration) break;
+      try {
+        await plugin.init(ctx);
+      } catch (error) {
+        ok = false;
+        console.error(`[playerstack] plugin "${plugin.name}" init failed:`, error);
+        dispatchPlayerError(ctx.container, { reason: "plugin-init", plugin: plugin.name, error });
+      }
     }
+    return ok;
   }
 
   function destroy(): void {

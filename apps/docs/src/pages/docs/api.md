@@ -157,4 +157,4 @@ await reg.init(ctx);
 reg.destroy();
 ```
 
-`reg.init(ctx)` throws if called twice without `destroy()` in between.
+`reg.init(ctx)` throws if called twice without `destroy()` in between. A plugin whose `init()` throws or rejects does not stop the plugins after it: the registry logs the error, dispatches a bubbling `playerstack:error` event on `ctx.container` with `detail: { reason: "plugin-init", plugin, error }`, and `reg.init(ctx)` resolves to `false` (`true` when every plugin started).

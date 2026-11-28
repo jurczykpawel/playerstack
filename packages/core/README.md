@@ -52,7 +52,7 @@ interface PlayerstackPlugin {
 }
 ```
 
-`init()` runs when the element connects to the DOM, after config has been loaded. `destroy()` runs on disconnect. Both receive the same `ctx`.
+`init()` runs when the element connects to the DOM, after config has been loaded. `destroy()` runs on disconnect. Both receive the same `ctx`. If a plugin's `init()` throws or rejects, the error is logged, the element dispatches a bubbling `playerstack:error` event with `detail: { reason: "plugin-init", plugin, error }`, and the remaining plugins still start.
 
 ### `PlayerstackContext`
 

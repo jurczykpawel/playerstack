@@ -26,8 +26,11 @@ export const sourcesPlugin: PlayerstackPlugin = {
     // here before any later plugin trusts the value.
     const resolved = resolveSource(ctx.config.src);
     if (!resolved) {
+      const rejected = ctx.config.src;
+      // Later plugins still start; none of them may load the rejected value.
+      ctx.config.src = "";
       throw new Error(
-        `[playerstack] cannot resolve source: "${ctx.config.src}" — supported: YouTube, Vimeo, MP4, HLS, WebM, DASH`,
+        `[playerstack] cannot resolve source: "${rejected}" — supported: YouTube, Vimeo, MP4, HLS, WebM, DASH`,
       );
     }
 

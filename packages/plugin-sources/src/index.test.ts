@@ -76,6 +76,7 @@ describe("sourcesPlugin", () => {
       brandedThumb: { enabled: true, clickToLoad: true },
     } as unknown as Partial<PlayerstackConfig>);
     await expect(sourcesPlugin.init(ctx)).rejects.toThrow(/cannot resolve/i);
+    expect(ctx.config.src).toBe("");
   });
 
   it("with brandedThumb.clickToLoad=true and a resolvable src: does not set src attribute yet", async () => {
