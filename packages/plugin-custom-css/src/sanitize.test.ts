@@ -129,6 +129,37 @@ describe("sanitizeCustomCss", () => {
     expect(sanitizeCustomCss('@charset "utf-8";')).toBeNull();
   });
 
+  it("returns null for functions outside the allowlist", () => {
+    for (const css of [
+      "& video { background: src('https://example.com/p.png') }",
+      "& video { background: image('https://example.com/p.png') }",
+      "& video { background: -webkit-image-set('p.png' 1x) }",
+      "& video { background: cross-fade(red, blue) }",
+      "& video { background: paint(x) }",
+      "& video { background: element(#x) }",
+      "& video { content: attr(title) }",
+      "& video { background: url/**/(x.png) }",
+    ]) {
+      expect(sanitizeCustomCss(css), css).toBeNull();
+    }
+  });
+
+  it("keeps allowlisted functions and function names inside strings", () => {
+    for (const css of [
+      "& video { color: color-mix(in oklch, var(--ps-accent), rgb(0 0 0 / 50%)) }",
+      "& video { transform: translate(-50%, calc(1px + 2%)) rotate(1turn) scale(1.1) }",
+      "& video { background: linear-gradient(90deg, hsl(0 0% 0%), oklch(0.7 0.1 200)) }",
+      "& video { filter: drop-shadow(0 0 2px #000) blur(1px); width: clamp(1px, 50%, 2px) }",
+      "& video { transition: opacity 1s cubic-bezier(0.2, 0, 0, 1) }",
+      "& li:nth-child(2n + 1):not(.x):is(.a, .b):where(.c):has(> img) { margin: 0 }",
+      "& video::after { content: 'url(x) src(y)' }",
+      "@supports selector(:has(a)) and (display: grid) { & video { display: block } }",
+      "@container style(--ps-compact: 1) { & video { width: 50% } }",
+    ]) {
+      expect(sanitizeCustomCss(css), css).toBe(css);
+    }
+  });
+
   it("returns null for any input containing a backslash", () => {
     expect(
       sanitizeCustomCss("#x { background-image: u\\72l(https://example.com/p.png); }"),
@@ -165,6 +196,16 @@ describe("validateTokenValue", () => {
     expect(validateTokenValue("javascript:alert(1)")).toBe(false);
     expect(validateTokenValue("</style><script>")).toBe(false);
     expect(validateTokenValue("a\\")).toBe(false);
+  });
+});
+
+describe("validateTokenValue functions", () => {
+  it("accepts allowlisted functions and rejects the rest", () => {
+    expect(validateTokenValue("color-mix(in srgb, #fff 20%, transparent)")).toBe(true);
+    expect(validateTokenValue("calc(var(--ps-gap) * 2)")).toBe(true);
+    expect(validateTokenValue("src('https://example.com/p.png')")).toBe(false);
+    expect(validateTokenValue("image('https://example.com/p.png')")).toBe(false);
+    expect(validateTokenValue("attr(title)")).toBe(false);
   });
 });
 

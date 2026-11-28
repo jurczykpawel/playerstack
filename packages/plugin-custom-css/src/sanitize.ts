@@ -13,11 +13,8 @@ export function sanitizeCustomCss(css: string): string | null {
   const lower = trimmed.toLowerCase();
   if (lower.includes("</style")) return null;
   if (/(^|[^a-z])@(import|font-face|namespace|charset)\b/.test(lower)) return null;
-  if (lower.includes("expression(")) return null;
   if (lower.includes("javascript:")) return null;
-  if (lower.includes("url(")) return null;
-  if (lower.includes("image-set(")) return null;
-
+  if (!usesOnlyAllowedFunctions(lower)) return null;
   if (!staysInScope(trimmed)) return null;
 
   return trimmed;
@@ -38,12 +35,57 @@ export function validateTokenValue(value: string): boolean {
   if (trimmed.length > 256) return false;
   if (/[<>{};\\]/.test(trimmed)) return false;
   const lower = trimmed.toLowerCase();
-  if (lower.includes("url(")) return false;
-  if (lower.includes("image-set(")) return false;
-  if (lower.includes("expression(")) return false;
   if (lower.includes("javascript:")) return false;
   if (lower.includes("@")) return false;
   if (lower.includes("</")) return false;
+  return usesOnlyAllowedFunctions(lower);
+}
+
+// Functions that cannot load anything: url(), image(), image-set(), src(),
+// cross-fade(), element(), paint() and attr() stay out.
+const ALLOWED_FUNCTIONS = new Set(
+  (
+    "not is where has nth-child nth-last-child nth-of-type nth-last-of-type lang dir host " +
+    "host-context part slotted state highlight selector style font-tech font-format scroll-state " +
+    "var env calc min max clamp round mod rem abs sign sin cos tan asin acos atan atan2 pow sqrt " +
+    "hypot log exp rgb rgba hsl hsla hwb lab lch oklab oklch color color-mix light-dark " +
+    "linear-gradient radial-gradient conic-gradient repeating-linear-gradient " +
+    "repeating-radial-gradient repeating-conic-gradient matrix matrix3d translate translatex " +
+    "translatey translatez translate3d scale scalex scaley scalez scale3d rotate rotatex rotatey " +
+    "rotatez rotate3d skew skewx skewy perspective blur brightness contrast drop-shadow " +
+    "grayscale hue-rotate invert opacity saturate sepia cubic-bezier steps linear minmax repeat " +
+    "fit-content inset circle ellipse polygon rect xywh counter counters"
+  ).split(" "),
+);
+
+/** Every `name(` outside strings and comments must be on the allowlist (input is lower case). */
+function usesOnlyAllowedFunctions(css: string): boolean {
+  let inString: string | null = null;
+  let name = "";
+  for (let i = 0; i < css.length; i++) {
+    const ch = css[i];
+    if (inString) {
+      if (ch === inString) inString = null;
+      continue;
+    }
+    if (ch === "/" && css[i + 1] === "*") {
+      const end = css.indexOf("*/", i + 2);
+      if (end < 0) return false;
+      i = end + 1;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      inString = ch;
+      name = "";
+    } else if (ch === "(") {
+      if (name && !ALLOWED_FUNCTIONS.has(name)) return false;
+      name = "";
+    } else if (/[a-z0-9_-]/.test(ch)) {
+      name += ch;
+    } else {
+      name = "";
+    }
+  }
   return true;
 }
 
