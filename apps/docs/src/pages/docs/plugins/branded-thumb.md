@@ -39,6 +39,8 @@ YouTube and Vimeo iframes fetch tracking cookies as soon as they load — even b
 - **Better Largest Contentful Paint** — about 200 KB of YouTube/Vimeo JS is deferred.
 - **Cleaner privacy story** — perfect for compliance-focused brands.
 
+**The poster is a request too.** `clickToLoad` holds back the video provider, not the `poster` image: the browser fetches the poster when the thumbnail comes into view (it uses `loading="lazy"`). A poster from `i.ytimg.com` (YouTube's thumbnail CDN) therefore sends the visitor's IP address and your site's address (`Referer`, by default the origin) to Google before any click. For full privacy, serve your own poster from your domain or CDN (for example a frame exported from the video), and give it the same aspect ratio as the player.
+
 The trade-off: the user has to click twice (once to load, once to play). For most use cases that's acceptable.
 
 ## How it works

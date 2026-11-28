@@ -10,6 +10,7 @@ All notable changes to Playerstack will be documented in this file.
 
 ### Changed
 
+- Docs: `branded-thumb` explains that `clickToLoad` does not hold back the poster image, so a poster from `i.ytimg.com` contacts Google before the click, and recommends a self-hosted poster for full privacy.
 - With `brandedThumb.clickToLoad`, the thumbnail no longer waits for the YouTube, Vimeo, HLS, Wistia or Twitch provider file: it shows at once and the provider downloads in parallel (thumbnail visible after a median 27 ms instead of 1,559 ms with a provider delayed by 1.5 s, Chromium).
 - `analytics`: events go to `endpoint` with `fetch` (`credentials: "omit"`, `keepalive`, `no-cors`) instead of `navigator.sendBeacon`, so requests no longer carry cookies, as the docs promised. Endpoints that identified viewers by cookie should send an identifier in `customProps` instead. Firefox before 133 ignores `keepalive`, so the batch sent while leaving the page can be lost there.
 - HTML in `ctaEnd.html`, `introCard.html` and `actionBar.html` loses `data-*` attributes and class names starting with `playerstack`: scripts on the host page (for example rails-ujs `data-method`) and PlayerStack's own styles act on them. **Migration:** style overlay HTML with your own class names; move any `data-*` hooks out of player config.
