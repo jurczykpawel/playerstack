@@ -1,7 +1,13 @@
 # Cloudflare Pages response headers for playerstack.techskills.academy.
-# The zone has a 1-year Browser Cache TTL; a Cache Rule for this host
-# ("respect origin") lets these values through. Rules for the same header
-# must not overlap: Pages joins values from every matching rule.
+# The zone has a 1-year Browser Cache TTL. Two Cache Rules for this host let
+# these values through:
+# - *.js, /v/* and /_astro/*: edge cache on, browser and edge TTL "respect
+#   origin". The edge keeps the headers it stored: when the content is
+#   unchanged, revalidation does not refresh them.
+# - everything else (HTML, media, text): edge cache bypassed, so header changes
+#   apply on the next request.
+# Rules for the same header must not overlap: Pages joins values from every
+# matching rule.
 
 # Security headers for every response. Player scripts stay embeddable from any
 # origin (Pages adds Access-Control-Allow-Origin: * by default).
