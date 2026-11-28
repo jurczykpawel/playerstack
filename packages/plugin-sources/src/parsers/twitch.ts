@@ -1,3 +1,5 @@
+import { parseHttpUrl } from "./http-url";
+
 export type TwitchKind = "video" | "channel" | "clip";
 
 export interface TwitchSource {
@@ -20,14 +22,9 @@ const CLIP_SLUG = /^[A-Za-z0-9_-]{6,80}$/;
 export function parseTwitch(input: string): TwitchSource | null {
   if (!input) return null;
 
-  let url: URL;
-  try {
-    url = new URL(input);
-  } catch {
-    return null;
-  }
+  const url = parseHttpUrl(input);
+  if (!url) return null;
 
-  if (url.protocol !== "http:" && url.protocol !== "https:") return null;
   if (!TWITCH_HOSTS.has(url.hostname.toLowerCase())) return null;
 
   // clips.twitch.tv/{slug}

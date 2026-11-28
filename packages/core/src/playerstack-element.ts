@@ -15,6 +15,7 @@ import { createInlineConfigProvider, type ConfigProvider, type PlayerstackConfig
 import { createPluginRegistry, dispatchPlayerError, type PlayerstackPlugin } from "./plugins";
 import { isSafeHttpUrl } from "./safe-html";
 import { ensureMediaElement, type MediaElementTag } from "./providers";
+import { detectElementTag } from "./element-tag";
 
 const OBSERVED_ATTRS = ["src", "poster", "title", "preload"] as const;
 
@@ -29,27 +30,6 @@ export function setPluginsForElement(plugins: readonly PlayerstackPlugin[]): voi
 
 export function setConfigProviderForElement(provider: ConfigProvider): void {
   configProvider = provider;
-}
-
-/**
- * Heuristic source-type detection from `config.src`. Safari and iOS play HLS
- * natively, so native `<video>` there skips downloading hls.js unless
- * `config.hls` asks for hls.js options. Chrome also reports native HLS but
- * keeps hls.js (vendor check).
- */
-function detectElementTag({ src, hls }: PlayerstackConfig): MediaElementTag {
-  if (!src) return "video";
-  if (/youtube\.com|youtu\.be|youtube-nocookie\.com/i.test(src)) return "youtube-video";
-  if (/vimeo\.com/i.test(src)) return "vimeo-video";
-  if (/(?:wistia\.com|wi\.st)\/(?:medias|embed)\//i.test(src)) return "wistia-video";
-  if (/(?:^|\/\/)(?:www\.|go\.|player\.)?twitch\.tv\//i.test(src)) return "twitch-video";
-  if (/\.m3u8(\?|$)/i.test(src))
-    return hls ||
-      !/^Apple/.test(navigator.vendor) ||
-      !document.createElement("video").canPlayType("application/vnd.apple.mpegurl")
-      ? "hls-video"
-      : "video";
-  return "video";
 }
 
 interface PreviewConfig {

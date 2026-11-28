@@ -1,3 +1,5 @@
+import { parseHttpUrl } from "./http-url";
+
 export interface YouTubeSource {
   type: "youtube";
   id: string;
@@ -17,12 +19,8 @@ const YT_PATH_PREFIXES = ["embed", "shorts", "v"] as const;
 export function parseYouTube(input: string): YouTubeSource | null {
   if (!input) return null;
 
-  let url: URL;
-  try {
-    url = new URL(input);
-  } catch {
-    return null;
-  }
+  const url = parseHttpUrl(input);
+  if (!url) return null;
 
   if (!YT_HOSTS.has(url.hostname)) return null;
 

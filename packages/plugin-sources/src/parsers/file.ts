@@ -1,3 +1,5 @@
+import { parseHttpUrl } from "./http-url";
+
 export type FileType = "mp4" | "hls" | "webm" | "dash";
 
 export interface FileSource {
@@ -14,14 +16,8 @@ const EXT_MAP: Record<string, FileType> = {
 export function parseFile(input: string): FileSource | null {
   if (!input) return null;
 
-  let url: URL;
-  try {
-    url = new URL(input);
-  } catch {
-    return null;
-  }
-
-  if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+  const url = parseHttpUrl(input);
+  if (!url) return null;
 
   const dot = url.pathname.lastIndexOf(".");
   if (dot < 0) return null;

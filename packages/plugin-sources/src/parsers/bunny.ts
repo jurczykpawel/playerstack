@@ -1,4 +1,5 @@
 import { parseFile, type FileSource } from "./file";
+import { parseHttpUrl } from "./http-url";
 
 export interface BunnySource {
   /** Same shape as FileSource (mp4 / hls / webm / dash) — Bunny serves direct files. */
@@ -22,12 +23,8 @@ const BUNNY_IFRAME_HOST = /^iframe\.mediadelivery\.net$/i;
 export function parseBunny(input: string): BunnySource | null {
   if (!input) return null;
 
-  let url: URL;
-  try {
-    url = new URL(input);
-  } catch {
-    return null;
-  }
+  const url = parseHttpUrl(input);
+  if (!url) return null;
 
   if (BUNNY_IFRAME_HOST.test(url.hostname)) {
     throw new Error(
