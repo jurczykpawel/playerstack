@@ -101,7 +101,9 @@ Storage errors do not prevent the form or playback. Existing timestamp memos rem
 
 ### Messages
 
-The input has an accessible label. Validation and progress are announced in a polite `role="status"` region. On success the overlay is removed and the success region remains until the player is destroyed.
+The input has an accessible label. Validation and progress are announced in a polite `role="status"` region. On success the overlay is removed and the success message stays over the top of the video for five seconds.
+
+Buttons, the email field and the consent row are at least 44 px tall. Submit text is white or black, whichever contrasts better with `--ps-accent`. With `ctaEnd` and `at: "after"`, only the form is shown; the end card appears when the form closes.
 
 | Key               | English default                                |
 | ----------------- | ---------------------------------------------- |

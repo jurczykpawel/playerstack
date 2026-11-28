@@ -6,6 +6,7 @@ export default defineConfig({
     "fullscreen-overlays.spec.ts",
     "watermark-move.spec.ts",
     "timed-overlays.spec.ts",
+    "overlay-polish.spec.ts",
   ],
   workers: 1,
   retries: 0,

@@ -16,7 +16,7 @@ Playerstack is a thin layer on top of Mux's media-chrome and media-elements with
 The standalone script registers 15 plugins. focus-mode and sellf-adapter require a custom build from source; scoped packages are not published to npm yet.
 
 - `@playerstack/plugin-sources` — auto-detects YouTube, Vimeo, MP4, HLS, WebM, DASH (optional `config.hls` passes number and boolean hls.js options, e.g. `abrEwmaDefaultEstimate` in bits/s to choose the HLS starting quality; unset keeps the hls.js default; without it Safari/iOS play HLS natively and skip downloading hls.js)
-- `@playerstack/plugin-controls-policy` — theme color, show/hide controls
+- `@playerstack/plugin-controls-policy` — theme color, show/hide controls (text on the accent is white or black by contrast). Core options `lang` + `labels` (keys are English media-chrome strings such as `Play`; one language per page) name the controls
 - `@playerstack/plugin-autopreview` — muted autoplay in viewport, respects prefers-reduced-motion
 - `@playerstack/plugin-branded-thumb` — custom poster, click-to-load (no third-party cookies until click)
 - `@playerstack/plugin-cta-end` — overlay at end of video (button with UTM, replay), or with `ctaEnd.at` ("start" or seconds) / `atPercent` during playback: pauses, adds a skip button (`skipLabel`); `frequency` "playback" or "session"; events cta:show, cta:click, cta:skip, cta:replay

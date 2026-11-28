@@ -132,4 +132,6 @@ This is a browser DOM-based rendering allowlist; without `document`, the helper 
 
 ## Scrolling content
 
+Buttons are at least 44 px tall. The main button text is white or black, whichever contrasts better with `--ps-accent`. While the email form covers the player, the card is hidden and appears when the form closes.
+
 End cards are bounded by the player height and scroll inside their own overlay when content is too tall. Content stays centered when it fits and begins at the top when it overflows. Keyboard focus and pointer/touch scrolling do not move the player content.

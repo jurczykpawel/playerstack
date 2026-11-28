@@ -317,7 +317,7 @@ function renderOverlay(
   input.setAttribute("aria-label", messages.emailLabel);
   input.autocomplete = "email";
   input.style.cssText =
-    "padding:10px 12px;border-radius:6px;border:1px solid rgba(255,255,255,0.2);" +
+    "min-height:44px;box-sizing:border-box;padding:10px 12px;border-radius:6px;border:1px solid rgba(255,255,255,0.2);" +
     "background:rgba(255,255,255,0.05);color:#fff;font-size:15px;";
   if (!retry) form.appendChild(input);
 
@@ -337,8 +337,8 @@ function renderOverlay(
   submit.type = "submit";
   submit.textContent = messages.submit;
   submit.style.cssText =
-    "padding:10px 16px;border-radius:6px;border:none;background:var(--ps-accent,#008aff);" +
-    "color:#fff;font-weight:600;cursor:pointer;";
+    "min-height:44px;padding:10px 16px;border-radius:6px;border:none;background:var(--ps-accent,#008aff);" +
+    "color:var(--ps-on-accent,#fff);font-weight:600;cursor:pointer;";
   form.appendChild(submit);
 
   const status = document.createElement("p");
@@ -364,6 +364,9 @@ function renderOverlay(
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = messages.dismiss;
+    button.style.cssText =
+      "min-height:44px;padding:8px 16px;border-radius:6px;border:1px solid rgba(255,255,255,0.4);" +
+      "background:transparent;color:#fff;cursor:pointer;";
     button.addEventListener("click", dismiss);
     form.append(button);
     overlay.addEventListener("keydown", (event) => {
@@ -388,7 +391,12 @@ function renderOverlay(
       status.textContent = messages.success;
       release();
       if (!active()) return;
+      // On top of the video: the player clips anything placed below it.
+      status.style.cssText =
+        "position:absolute;top:8px;left:8px;right:8px;z-index:4;margin:0;padding:8px;" +
+        "border-radius:6px;background:#000;color:#fff;text-align:center;";
       ctx.container.append(status);
+      setTimeout(() => status.remove(), 5000);
       overlay.remove();
       if (cfg.at !== "after") resumePlayback(ctx);
     };

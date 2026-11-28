@@ -137,7 +137,7 @@ describe("action-bar badge", () => {
   ] as const)("honours position %s", async (position, vertical, side) => {
     const f = await setup({ variant: "badge", position });
     const style = f.bar()!.style;
-    expect(style.getPropertyValue(vertical)).toBe(vertical === "top" ? "8px" : "60px");
+    expect(style.getPropertyValue(vertical)).toBe(vertical === "top" ? "8px" : "64px");
     expect(style.getPropertyValue(side)).toBe("8px");
     expect(style.getPropertyValue(side === "left" ? "right" : "left")).toBe("");
   });

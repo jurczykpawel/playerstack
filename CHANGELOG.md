@@ -13,6 +13,8 @@ All notable changes to Playerstack will be documented in this file.
 - Docs: `branded-thumb` explains that `clickToLoad` does not hold back the poster image, so a poster from `i.ytimg.com` contacts Google before the click, and recommends a self-hosted poster for full privacy.
 - `custom-css`: `trustedCss` is scoped with native `@scope` instead of checking selectors: every rule can match only the player and its descendants, whatever its selector, and owner rules keep their previous specificity. Browsers without `@scope` (Chrome/Edge before 118, Safari before 17.4, Firefox before 146) ignore `trustedCss` entirely (fail-closed); `tokens` still apply there. Selectors such as `& ~ p` or `:not(&)` are no longer rejected, they simply cannot reach outside the player.
 - `custom-css`: CSS functions are checked against an allowlist in `trustedCss` and `tokens`; `src()`, `image()`, `cross-fade()`, `element()`, `paint()` and `attr()` are now rejected like `url()`.
+- Overlay buttons and fields (`cta-end`, `email-gate`, `intro-card`, `action-bar`) are at least 44 px, and the email form's dismiss button matches the other outline buttons.
+- Text on `--ps-accent` is white or black, whichever contrasts better; on the default accent it is now black.
 - With `brandedThumb.clickToLoad`, the thumbnail no longer waits for the YouTube, Vimeo, HLS, Wistia or Twitch provider file: it shows at once and the provider downloads in parallel (thumbnail visible after a median 27 ms instead of 1,559 ms with a provider delayed by 1.5 s, Chromium).
 - `analytics`: events go to `endpoint` with `fetch` (`credentials: "omit"`, `keepalive`, `no-cors`) instead of `navigator.sendBeacon`, so requests no longer carry cookies, as the docs promised. Endpoints that identified viewers by cookie should send an identifier in `customProps` instead. Firefox before 133 ignores `keepalive`, so the batch sent while leaving the page can be lost there.
 - HTML in `ctaEnd.html`, `introCard.html` and `actionBar.html` loses `data-*` attributes and class names starting with `playerstack`: scripts on the host page (for example rails-ujs `data-method`) and PlayerStack's own styles act on them. **Migration:** style overlay HTML with your own class names; move any `data-*` hooks out of player config.
@@ -32,6 +34,8 @@ All notable changes to Playerstack will be documented in this file.
 - `analytics`: events carry `src` without signed-URL tokens (same rule as `email-gate`), and an `email` field from a bus event (for example `email-gate:submit` in `forwardBusEvents`) is never forwarded to the endpoint or `gtag`.
 - `custom-css`: brackets inside quoted strings in a `trustedCss` selector no longer confuse the scope check (they let `&` inside a pseudo-class or a sibling combinator through), and a selector such as `& [x] + span` inside the player is no longer rejected.
 - `custom-css`: the scope check for `trustedCss` also drops sibling combinators after a compound containing `&` (`&:hover ~ p`) and `;`, `{` or `}` inside parentheses or brackets, which could still reach elements outside the player.
+- The end card no longer shows through an `email-gate` form at the end of the video; it appears when the form closes (#14).
+- The email form's success message is shown over the video for five seconds instead of being clipped below the player (#14).
 - Wistia `fast.wistia.com/embed/medias/ID` and `/embed/iframe/ID` URLs now play: the player was handed `medias/ID` as the media id (#36).
 
 - `chapters`: `containerSelector` no longer mounts the list inside links, buttons, labels, `<summary>` or form fields, where a click on a chapter would trigger that element; an invalid selector no longer stops the player's later plugins. In both cases the list goes after the player with a console warning.
@@ -47,6 +51,7 @@ All notable changes to Playerstack will be documented in this file.
 ### Added
 
 - `email-gate`: `emailGate.locale` (for example `"en"` or `"en-GB"`) is sent as `locale` in the submission and the `email-gate:submit` event, so the server can answer in the viewer's language; the Sellf adapter passes it through.
+- `lang` and `labels` name the player controls in another language (one language per page).
 - `data-provider-base` on a `<script>` sets the directory of provider, plugin and feature files for a renamed, inlined, combined or `type="module"` copy of `playerstack.min.js` (WordPress cache and optimization plugins).
 - Versioned script URLs: every release that changes the bundle is also published under `https://playerstack.techskills.academy/v/<id>/` (immutable cache, earlier versions stay available). `/docs/versions` shows the current `<script>` snippet with `integrity` and `crossorigin`; `/v/versions.json` lists all versions with `sha384` hashes of every file.
 - The documentation site sends a Content Security Policy, `frame-ancestors 'self'`/`X-Frame-Options: SAMEORIGIN` and `Permissions-Policy`. Player scripts stay loadable from any origin.

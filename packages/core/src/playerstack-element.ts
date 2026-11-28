@@ -7,6 +7,7 @@ import "media-chrome/dist/media-mute-button.js";
 import "media-chrome/dist/media-time-display.js";
 import "media-chrome/dist/media-time-range.js";
 import "media-chrome/dist/media-fullscreen-button.js";
+import { addTranslation } from "media-chrome/dist/utils/i18n.js";
 // Native <video> needs no provider; every other media element loads on first
 // use through ensureMediaElement().
 
@@ -14,6 +15,7 @@ import { createEventBus, type EventBus } from "./events";
 import { createInlineConfigProvider, type ConfigProvider, type PlayerstackConfig } from "./config";
 import { createPluginRegistry, dispatchPlayerError, type PlayerstackPlugin } from "./plugins";
 import { isSafeHttpUrl } from "./safe-html";
+import { onAccent } from "./overlay";
 import { ensureMediaElement, type MediaElementTag } from "./providers";
 import { detectElementTag } from "./element-tag";
 
@@ -276,6 +278,16 @@ export class PlayerstackElement extends HTMLElement {
       }
     }
 
+    // media-chrome keeps one language for the whole page.
+    if (config.lang) {
+      // Labels are plain text.
+      const labels = Object.entries(config.labels ?? {}).filter(
+        ([, text]) => typeof text === "string" && !text.includes("<"),
+      );
+      if (labels.length) addTranslation(config.lang, Object.fromEntries(labels));
+      controller.setAttribute("lang", config.lang);
+    }
+
     controller.appendChild(mediaEl);
     controller.appendChild(this.buildControlBar());
 
@@ -300,7 +312,10 @@ export class PlayerstackElement extends HTMLElement {
 
 const DEFAULT_STYLES =
   "player-stack{display:block;position:relative;width:100%;aspect-ratio:16/9;background:#000;" +
-  "overflow:hidden}player-stack media-controller{display:block;width:100%;height:100%;" +
+  "overflow:hidden;" +
+  `--ps-on-accent:${onAccent("#008aff")}}` +
+  // One overlay at a time: the end card waits behind a higher layer.
+  "player-stack>.playerstack-cta[inert]{visibility:hidden}player-stack media-controller{display:block;width:100%;height:100%;" +
   "--media-primary-color:var(--ps-accent,#008aff)}player-stack video,player-stack youtube-video," +
   "player-stack vimeo-video,player-stack hls-video,player-stack wistia-video," +
   "player-stack twitch-video{width:100%;height:100%;object-fit:contain;background:#000}";

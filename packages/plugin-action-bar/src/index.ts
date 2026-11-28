@@ -118,13 +118,13 @@ function renderBar(
   const badge = cfg.variant === "badge";
   if (badge) bar.classList.add("playerstack-action-bar-badge");
   const position = cfg.position ?? (badge ? "top-right" : "bottom");
-  const positionEdge = position.startsWith("top") ? "top:8px;" : "bottom:60px;";
+  const positionEdge = position.startsWith("top") ? "top:8px;" : "bottom:64px;";
   const sides = !badge
     ? "left:8px;right:8px;"
     : `${position.endsWith("left") ? "left" : "right"}:8px;max-width:calc(100% - 16px);box-sizing:border-box;`;
   bar.style.cssText =
     `position:absolute;${sides}${positionEdge}` +
-    "background:rgba(0,0,0,0.85);color:#fff;padding:10px 14px;border-radius:8px;display:flex;align-items:center;gap:12px;z-index:2;backdrop-filter:blur(4px);";
+    "background:rgba(0,0,0,0.85);color:#fff;padding:6px 6px 6px 14px;border-radius:8px;display:flex;align-items:center;gap:12px;z-index:2;backdrop-filter:blur(4px);";
 
   const text = document.createElement("div");
   text.style.cssText = "flex:1;font-size:14px;line-height:1.3;";
@@ -151,7 +151,7 @@ function renderBar(
       link.rel = "noopener noreferrer";
       link.textContent = cfg.button.label;
       link.style.cssText =
-        "padding:6px 12px;background:var(--ps-accent,#008aff);color:#fff;border-radius:6px;text-decoration:none;font-weight:600;font-size:13px;flex-shrink:0;";
+        "padding:6px 12px;background:var(--ps-accent,#008aff);color:var(--ps-on-accent,#fff);border-radius:6px;text-decoration:none;font-weight:600;font-size:13px;flex-shrink:0;display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;";
       link.addEventListener("click", () => {
         ctx.events.emit("action-bar:click", { label: cfg.button!.label, url: link.href });
       });
@@ -165,7 +165,7 @@ function renderBar(
   close.textContent = "×";
   close.setAttribute("aria-label", "Dismiss");
   close.style.cssText =
-    "background:transparent;border:none;color:#fff;font-size:18px;cursor:pointer;padding:0 4px;flex-shrink:0;";
+    "background:transparent;border:none;color:#fff;font-size:18px;cursor:pointer;padding:0;min-width:44px;min-height:44px;flex-shrink:0;";
   close.addEventListener("click", () => {
     onDismiss();
     bar.remove();

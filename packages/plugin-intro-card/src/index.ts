@@ -2,6 +2,7 @@ import {
   activateOverlay,
   buildSafeCtaUrl,
   isSafeHttpUrl,
+  onAccent,
   sanitizeHtml,
   type PlayerstackPlugin,
   type PlayerstackContext,
@@ -142,7 +143,7 @@ function buildOverlay(cfg: IntroCardConfig): HTMLElement {
     badge.style.cssText =
       "display:inline-block;padding:4px 10px;border-radius:999px;font-size:11px;" +
       "font-weight:700;letter-spacing:0.06em;text-transform:uppercase;" +
-      "background:var(--ps-accent,rgba(255,255,255,0.18));color:#fff;";
+      `background:var(--ps-accent,rgba(255,255,255,0.18));color:${onAccent("#000")};`;
     content.appendChild(badge);
   }
 
@@ -183,8 +184,9 @@ function buildOverlay(cfg: IntroCardConfig): HTMLElement {
     cta.rel = "noopener noreferrer";
     cta.textContent = cfg.cta.label;
     cta.style.cssText =
-      "padding:10px 18px;background:var(--ps-accent,#008aff);color:#fff;border-radius:8px;" +
-      "text-decoration:none;font-weight:600;font-size:15px;";
+      "padding:10px 18px;background:var(--ps-accent,#008aff);color:var(--ps-on-accent,#fff);border-radius:8px;" +
+      "text-decoration:none;font-weight:600;font-size:15px;" +
+      "display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;";
     content.appendChild(cta);
   }
 
@@ -195,7 +197,7 @@ function buildOverlay(cfg: IntroCardConfig): HTMLElement {
     close.setAttribute("aria-label", "Dismiss");
     close.textContent = "×";
     close.style.cssText =
-      "position:absolute;top:12px;right:12px;z-index:2;width:36px;height:36px;" +
+      "position:absolute;top:12px;right:12px;z-index:2;width:44px;height:44px;padding:0;" +
       "border:none;border-radius:50%;background:rgba(0,0,0,0.4);color:#fff;" +
       "font-size:22px;line-height:1;cursor:pointer;";
     overlay.appendChild(close);
@@ -212,7 +214,7 @@ function buildPlayButton(): HTMLButtonElement {
   btn.setAttribute("aria-label", "Play video");
   btn.style.cssText =
     "width:84px;height:84px;padding:0;display:inline-flex;align-items:center;" +
-    "justify-content:center;border:none;border-radius:50%;cursor:pointer;color:#fff;" +
+    `justify-content:center;border:none;border-radius:50%;cursor:pointer;color:${onAccent("#000")};` +
     "background:var(--ps-accent,rgba(0,0,0,0.65));box-shadow:0 6px 20px rgba(0,0,0,0.35);" +
     "transition:transform 160ms ease, background-color 160ms ease;";
 

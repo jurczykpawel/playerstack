@@ -87,6 +87,8 @@ The `@playerstack/*` packages are not published to npm yet; to compose your own 
 
 To count them with [analytics](https://playerstack.techskills.academy/docs/plugins/analytics), list them in `analytics.forwardBusEvents` (the list replaces the default one). In a custom build register analytics before action-bar so it also hears a bar shown at start.
 
+The CTA and close button are at least 44 px. The CTA text is white or black, whichever contrasts better with `--ps-accent`.
+
 ## License
 
 Apache-2.0.

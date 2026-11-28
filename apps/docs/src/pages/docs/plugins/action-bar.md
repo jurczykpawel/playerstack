@@ -80,6 +80,8 @@ A dismissible banner overlay that appears mid-playback (or immediately) with opt
 
 To count them with [analytics](/docs/plugins/analytics), list them in `analytics.forwardBusEvents` (the list replaces the default one). In a custom build register analytics before action-bar so it also hears a bar shown at start.
 
+The CTA and close button are at least 44 px. The CTA text is white or black, whichever contrasts better with `--ps-accent`.
+
 ## vs cta-end
 
 | Use                         | Plugin                                 |

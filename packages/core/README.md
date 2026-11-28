@@ -94,6 +94,8 @@ interface PlayerstackConfig {
   poster?: string;
   title?: string;
   preload?: "none" | "metadata" | "auto";
+  lang?: string; // language of the control labels
+  labels?: Record<string, string>; // labels for `lang`
   hls?: Record<string, unknown>; // hls.js options for HLS sources
   [key: string]: unknown; // plugin-specific slices
 }
@@ -104,6 +106,8 @@ JSON configuration takes precedence over attributes. Omitting it preserves the
 browser default. `preload="none"` disables automatic preview; playback remains
 available through the player controls. Reduced-motion preferences also suppress
 preview from initial connection.
+
+`lang` and `labels` name the controls in another language; see the [Polish example](https://playerstack.techskills.academy/docs/api#control-labels). One language applies to the whole page.
 
 ### Overlay layers
 
