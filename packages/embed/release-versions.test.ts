@@ -133,6 +133,33 @@ describe("carryVersions", () => {
     expect(manifest(dist)).toEqual({ latest: current.id, versions: [current] });
   });
 
+  it("starts the history when Pages answers the missing manifest with an HTML page", async () => {
+    const dist = dir();
+    release(dist);
+    const current = stageVersion(dist, { now: "2026-11-28T10:00:00Z" });
+    const fallback = (async () =>
+      new Response("<!doctype html><title>Playerstack</title>", {
+        status: 200,
+        headers: { "content-type": "text/html; charset=utf-8" },
+      })) as typeof fetch;
+    await carryVersions(dist, "https://example.test", fallback);
+    expect(manifest(dist)).toEqual({ latest: current.id, versions: [current] });
+  });
+
+  it("fails instead of dropping history when the manifest is not valid JSON", async () => {
+    const dist = dir();
+    release(dist);
+    stageVersion(dist, { now: "2026-11-28T10:00:00Z" });
+    const truncated = (async () =>
+      new Response('{"latest":"', {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      })) as typeof fetch;
+    await expect(carryVersions(dist, "https://example.test", truncated)).rejects.toThrow(
+      /published manifest is not valid JSON/,
+    );
+  });
+
   it("fails instead of dropping history when the manifest cannot be read", async () => {
     const dist = dir();
     release(dist);
