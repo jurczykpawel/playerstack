@@ -1,3 +1,5 @@
+import { parseHttpUrl } from "./http-url";
+
 export interface VimeoSource {
   type: "vimeo";
   id: string;
@@ -11,12 +13,8 @@ const HASH = /^[a-z0-9]+$/i;
 export function parseVimeo(input: string): VimeoSource | null {
   if (!input) return null;
 
-  let url: URL;
-  try {
-    url = new URL(input);
-  } catch {
-    return null;
-  }
+  const url = parseHttpUrl(input);
+  if (!url) return null;
 
   if (!VIMEO_HOSTS.has(url.hostname)) return null;
 

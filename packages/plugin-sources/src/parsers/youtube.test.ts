@@ -88,4 +88,9 @@ describe("parseYouTube", () => {
       id: "_-aZ09xY-Mz",
     });
   });
+
+  it("returns null for schemes other than http and https", () => {
+    expect(parseYouTube("javascript://www.youtube.com/watch?v=dQw4w9WgXcQ")).toBeNull();
+    expect(parseYouTube("ftp://youtu.be/dQw4w9WgXcQ")).toBeNull();
+  });
 });

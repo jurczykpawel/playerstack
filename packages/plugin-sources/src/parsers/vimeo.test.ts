@@ -49,4 +49,9 @@ describe("parseVimeo", () => {
     expect(parseVimeo("")).toBeNull();
     expect(parseVimeo("not-a-url")).toBeNull();
   });
+
+  it("returns null for schemes other than http and https", () => {
+    expect(parseVimeo("javascript://vimeo.com/123456789")).toBeNull();
+    expect(parseVimeo("ftp://player.vimeo.com/video/123456789")).toBeNull();
+  });
 });

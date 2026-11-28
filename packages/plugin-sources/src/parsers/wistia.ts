@@ -1,3 +1,5 @@
+import { parseHttpUrl } from "./http-url";
+
 export interface WistiaSource {
   type: "wistia";
   id: string;
@@ -14,14 +16,9 @@ const WISTIA_PATH = /^\/(?:medias|embed(?:\/iframe|\/medias)?)\/([A-Za-z0-9]{6,1
 export function parseWistia(input: string): WistiaSource | null {
   if (!input) return null;
 
-  let url: URL;
-  try {
-    url = new URL(input);
-  } catch {
-    return null;
-  }
+  const url = parseHttpUrl(input);
+  if (!url) return null;
 
-  if (url.protocol !== "http:" && url.protocol !== "https:") return null;
   if (!WISTIA_HOST.test(url.hostname) && !WISTIA_SHORT_HOST.test(url.hostname)) return null;
 
   const id = WISTIA_PATH.exec(url.pathname)?.[1];

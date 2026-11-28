@@ -58,6 +58,8 @@ it("ships hardened separately and keeps the open email configuration within its 
   // optional-fields chunk): 52,402 B / 48,615 B, first limit rounded up to the next 100 B.
   // 2026-11-28, a failing plugin init no longer stops later plugins, a rejected source is cleared
   // (+59 B in playerstack.min.js, Bun 1.4.5, same method): 52,461 B / 48,674 B, limits unchanged.
+  // 2026-11-28, provider element chosen from the parsed URL host (+19 B in playerstack.min.js,
+  // Bun 1.4.5, same method): 52,480 B / 48,693 B, limits unchanged.
   expect(sizes.reduce((sum, size) => sum + size, 0)).toBeLessThanOrEqual(52500);
   expect(sizes.slice(0, -1).reduce((sum, size) => sum + size, 0)).toBeLessThanOrEqual(48700);
   // The card modes behind ctaEnd.at/atPercent/frequency ship separately.
