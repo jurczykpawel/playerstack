@@ -131,3 +131,20 @@ export function buildSafeCtaUrl(base: string | undefined | null, utm?: string): 
   const composed = `${base}${sep}${utm}`;
   return isSafeHttpUrl(composed) ? composed : null;
 }
+
+// Video ids that live in the query (YouTube `v`, Twitch player `video`/`channel`).
+const ID_PARAMS = /^(?:v|video|channel)$/;
+
+/**
+ * `src` without its fragment and without query parameters other than video
+ * ids, so signed-URL tokens (`token`, `Signature`, `X-Amz-*`, Vimeo `h`) do not
+ * reach webhooks or analytics.
+ */
+export function srcWithoutSecrets(src: string): string {
+  if (!src) return src;
+  const [base = "", query = ""] = src.split("#")[0]!.split("?");
+  const ids = String(
+    new URLSearchParams([...new URLSearchParams(query)].filter(([name]) => ID_PARAMS.test(name))),
+  );
+  return ids ? `${base}?${ids}` : base;
+}

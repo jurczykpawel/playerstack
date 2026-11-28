@@ -1,6 +1,5 @@
 import {
   activateOverlay,
-  isSafeHttpUrl,
   type PlayerstackPlugin,
   type PlayerstackContext,
 } from "@playerstack/core";
@@ -133,6 +132,19 @@ interface GateState {
 
 const states = new WeakMap<PlayerstackContext, GateState>();
 
+/** The e-mail travels to these URLs: https, or plain http on loopback for local development. */
+function isSecureEndpoint(href: string | undefined): boolean {
+  try {
+    const { protocol, hostname } = new URL(href!);
+    return (
+      protocol === "https:" ||
+      (protocol === "http:" && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(hostname))
+    );
+  } catch {
+    return false;
+  }
+}
+
 export const emailGatePlugin: PlayerstackPlugin = {
   name: "email-gate",
   async init(ctx: PlayerstackContext): Promise<void> {
@@ -145,12 +157,12 @@ export const emailGatePlugin: PlayerstackPlugin = {
       return;
     }
 
-    // If either URL is configured, both must be parseable http(s) URLs.
+    // If either URL is configured, both must be https (http only on loopback).
     // Mixed / invalid URLs disable the plugin entirely — no partial fetches.
     if (cfg.webhookUrl || cfg.challengeUrl) {
-      if (!isSafeHttpUrl(cfg.webhookUrl) || !isSafeHttpUrl(cfg.challengeUrl)) {
+      if (!isSecureEndpoint(cfg.webhookUrl) || !isSecureEndpoint(cfg.challengeUrl)) {
         console.error(
-          "[playerstack] email-gate: `webhookUrl` and `challengeUrl` must both be http(s) URLs. Plugin disabled.",
+          "[playerstack] email-gate: `webhookUrl` and `challengeUrl` must both be https URLs. Plugin disabled.",
         );
         return;
       }

@@ -9,7 +9,7 @@ export { createInlineConfigProvider } from "./config";
 export type { ConfigProvider, PlayerstackConfig } from "./config";
 export { Playerstack } from "./playerstack";
 export type { PlayerstackApi } from "./playerstack";
-export { sanitizeHtml, isSafeHttpUrl, buildSafeCtaUrl } from "./safe-html";
+export { sanitizeHtml, isSafeHttpUrl, buildSafeCtaUrl, srcWithoutSecrets } from "./safe-html";
 export { ensureMediaElement, isLazyMediaElement, setProviderImporter } from "./providers";
 export type { MediaElementTag, LazyMediaElementTag, ProviderImporter } from "./providers";
 export { createScriptProviderImporter, resolveScriptBase } from "./script-loader";

@@ -17,6 +17,10 @@
     "./script-loader": {
       "types": "./src/script-loader.ts",
       "import": "./src/script-loader.ts"
+    },
+    "./safe-html": {
+      "types": "./src/safe-html.ts",
+      "import": "./src/safe-html.ts"
     }
   },
   "files": [
