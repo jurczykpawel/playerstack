@@ -8,6 +8,10 @@
       :style="{ borderRadius: '12px', overflow: 'hidden', aspectRatio: '16 / 9' }"
     />
     <button @click="swap">Swap source</button>
+    <p>
+      Sample video: <a href="https://durian.blender.org/">Sintel Trailer</a>, &copy; Blender
+      Foundation, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.
+    </p>
   </div>
 </template>
 
@@ -17,7 +21,7 @@ import PlayerStack from "./PlayerStack.vue";
 
 const sources = [
   "https://youtu.be/_cMxraX_5RE",
-  "https://media.w3.org/2010/05/sintel/trailer.mp4",
+  "https://playerstack.techskills.academy/demo.mp4",
   "https://vimeo.com/76979871",
 ];
 let idx = 0;

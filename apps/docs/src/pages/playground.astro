@@ -343,6 +343,10 @@ import { demoCredit } from "../content/landing";
       tipSteps?: string[];
     }
 
+    // The 12 s sample hosted with these docs; absolute, so the embed snippet works elsewhere.
+    const DEMO_SRC = new URL("/demo.mp4", location.origin).href;
+    const DEMO_POSTER = new URL("/demo-poster.webp", location.origin).href;
+
     const PRESETS: Record<string, Preset> = {
       minimal: {
         src: "https://youtu.be/_cMxraX_5RE",
@@ -381,9 +385,9 @@ import { demoCredit } from "../content/landing";
         ],
       },
       branded: {
-        src: "https://media.w3.org/2010/05/sintel/trailer.mp4",
+        src: DEMO_SRC,
         title: "Branded look",
-        poster: "https://media.w3.org/2010/05/sintel/poster.png",
+        poster: DEMO_POSTER,
         accent: "#a855f7",
         clickToLoad: false,
         ctaTitle: "",
@@ -440,9 +444,9 @@ import { demoCredit } from "../content/landing";
         ],
       },
       "mp4-cta": {
-        src: "https://media.w3.org/2010/05/sintel/trailer.mp4",
+        src: DEMO_SRC,
         title: "Lesson 1",
-        poster: "https://media.w3.org/2010/05/sintel/poster.png",
+        poster: DEMO_POSTER,
         accent: "#f59e0b",
         clickToLoad: false,
         ctaTitle: "Continue to Lesson 2",
@@ -458,9 +462,9 @@ import { demoCredit } from "../content/landing";
         ],
       },
       chapters: {
-        src: "https://media.w3.org/2010/05/sintel/trailer.mp4",
+        src: DEMO_SRC,
         title: "With chapters",
-        poster: "https://media.w3.org/2010/05/sintel/poster.png",
+        poster: DEMO_POSTER,
         accent: "#06b6d4",
         clickToLoad: false,
         ctaTitle: "",
@@ -470,24 +474,24 @@ import { demoCredit } from "../content/landing";
           chapters: {
             points: [
               { time: 0, label: "Intro" },
-              { time: 13, label: "Rising action" },
-              { time: 28, label: "Climax" },
-              { time: 42, label: "Finale" },
+              { time: 3, label: "Rising action" },
+              { time: 6, label: "Climax" },
+              { time: 9, label: "Finale" },
             ],
           },
         },
         tipTitle: "4 chapter buttons appear UNDER the player",
         tipSteps: [
-          "Below the video you should see four buttons: 0:00 Intro, 0:13 Rising action, 0:28 Climax, 0:42 Finale.",
-          "Click 'Climax' (0:28) — the player jumps there immediately.",
+          "Below the video you should see four buttons: 0:00 Intro, 0:03 Rising action, 0:06 Climax, 0:09 Finale.",
+          "Click 'Climax' (0:06) — the player jumps there immediately.",
           "Press play. As time passes the active chapter button gets the .active class.",
           "Watch the cyan accent on the slider fill as you scrub.",
         ],
       },
       "email-gate": {
-        src: "https://media.w3.org/2010/05/sintel/trailer.mp4",
+        src: DEMO_SRC,
         title: "Behind a lead form (open mode)",
-        poster: "https://media.w3.org/2010/05/sintel/poster.png",
+        poster: DEMO_POSTER,
         accent: "#ec4899",
         clickToLoad: false,
         ctaTitle: "",
@@ -519,9 +523,9 @@ import { demoCredit } from "../content/landing";
         ],
       },
       "action-bar": {
-        src: "https://media.w3.org/2010/05/sintel/trailer.mp4",
+        src: DEMO_SRC,
         title: "Mid-video bar",
-        poster: "https://media.w3.org/2010/05/sintel/poster.png",
+        poster: DEMO_POSTER,
         accent: "#f59e0b",
         clickToLoad: false,
         ctaTitle: "",
@@ -549,9 +553,9 @@ import { demoCredit } from "../content/landing";
         ],
       },
       resume: {
-        src: "https://media.w3.org/2010/05/sintel/trailer.mp4",
+        src: DEMO_SRC,
         title: "Resume watching",
-        poster: "https://media.w3.org/2010/05/sintel/poster.png",
+        poster: DEMO_POSTER,
         accent: "#10b981",
         clickToLoad: false,
         ctaTitle: "",
@@ -562,7 +566,7 @@ import { demoCredit } from "../content/landing";
         },
         tipTitle: "Watch some, refresh — pick up where you left off",
         tipSteps: [
-          "Hit play. Watch ~30 seconds.",
+          "Hit play. Watch about 4 seconds (the sample is 12 s long and the last 5 s are not resumed).",
           "Pause. Open DevTools → Application → Local Storage. Look for key starting with playerstack:pos:.",
           "Reload the page (or click the same preset again).",
           "Player jumps to your saved time when 'loaded-metadata' fires.",
@@ -570,9 +574,9 @@ import { demoCredit } from "../content/landing";
         ],
       },
       autopreview: {
-        src: "https://media.w3.org/2010/05/sintel/trailer.mp4",
+        src: DEMO_SRC,
         title: "Pauses when scrolled away",
-        poster: "https://media.w3.org/2010/05/sintel/poster.png",
+        poster: DEMO_POSTER,
         accent: "#06b6d4",
         clickToLoad: false,
         ctaTitle: "",
@@ -594,14 +598,14 @@ import { demoCredit } from "../content/landing";
           "Video is silently auto-playing in a loop (muted) — visible behind the slight dim.",
           "Big rounded-square play button stays anchored center the entire time, painted with the cyan accent.",
           "Scroll the player out of view → preview pauses. Scroll back ≥50% visible → preview resumes.",
-          "Click the play button → dim disappears, video restarts from 0:00 with audio (unmuteOnPlay + restartOnPlay).",
+          "Click the play button → dim disappears, video restarts from 0:00 unmuted (unmuteOnPlay + restartOnPlay). The sample clip has no sound track.",
           "If you have prefers-reduced-motion enabled in OS settings, autopreview opts out entirely (no observer, no autoplay).",
         ],
       },
       sticky: {
-        src: "https://media.w3.org/2010/05/sintel/trailer.mp4",
+        src: DEMO_SRC,
         title: "Sticky on scroll",
-        poster: "https://media.w3.org/2010/05/sintel/poster.png",
+        poster: DEMO_POSTER,
         accent: "#3b82f6",
         clickToLoad: false,
         ctaTitle: "",
@@ -644,9 +648,9 @@ import { demoCredit } from "../content/landing";
         ],
       },
       "minimal-controls": {
-        src: "https://media.w3.org/2010/05/sintel/trailer.mp4",
+        src: DEMO_SRC,
         title: "Play/pause only",
-        poster: "https://media.w3.org/2010/05/sintel/poster.png",
+        poster: DEMO_POSTER,
         accent: "#0ea5e9",
         clickToLoad: false,
         ctaTitle: "",
@@ -664,9 +668,9 @@ import { demoCredit } from "../content/landing";
         ],
       },
       "play-once": {
-        src: "https://media.w3.org/2010/05/sintel/trailer.mp4",
+        src: DEMO_SRC,
         title: "Watch to the end",
-        poster: "https://media.w3.org/2010/05/sintel/poster.png",
+        poster: DEMO_POSTER,
         accent: "#dc2626",
         clickToLoad: true,
         ctaTitle: "",
@@ -692,9 +696,9 @@ import { demoCredit } from "../content/landing";
         ],
       },
       analytics: {
-        src: "https://media.w3.org/2010/05/sintel/trailer.mp4",
+        src: DEMO_SRC,
         title: "Tracked playback",
-        poster: "https://media.w3.org/2010/05/sintel/poster.png",
+        poster: DEMO_POSTER,
         accent: "#22c55e",
         clickToLoad: false,
         ctaTitle: "Subscribe?",
@@ -718,9 +722,9 @@ import { demoCredit } from "../content/landing";
         ],
       },
       watermark: {
-        src: "https://media.w3.org/2010/05/sintel/trailer.mp4",
+        src: DEMO_SRC,
         title: "Branded playback",
-        poster: "https://media.w3.org/2010/05/sintel/poster.png",
+        poster: DEMO_POSTER,
         accent: "#008aff",
         clickToLoad: false,
         ctaTitle: "",
@@ -747,9 +751,9 @@ import { demoCredit } from "../content/landing";
         ],
       },
       "custom-css": {
-        src: "https://media.w3.org/2010/05/sintel/trailer.mp4",
+        src: DEMO_SRC,
         title: "Custom CSS scoping",
-        poster: "https://media.w3.org/2010/05/sintel/poster.png",
+        poster: DEMO_POSTER,
         accent: "#a855f7",
         clickToLoad: false,
         ctaTitle: "",
@@ -774,9 +778,9 @@ import { demoCredit } from "../content/landing";
         ],
       },
       "intro-card": {
-        src: "https://media.w3.org/2010/05/sintel/trailer.mp4",
+        src: DEMO_SRC,
         title: "Lesson 1 — Kick-off",
-        poster: "https://media.w3.org/2010/05/sintel/poster.png",
+        poster: DEMO_POSTER,
         accent: "#a855f7",
         clickToLoad: false,
         ctaTitle: "",
@@ -806,9 +810,9 @@ import { demoCredit } from "../content/landing";
         ],
       },
       "full-stack": {
-        src: "https://media.w3.org/2010/05/sintel/trailer.mp4",
+        src: DEMO_SRC,
         title: "Everything on",
-        poster: "https://media.w3.org/2010/05/sintel/poster.png",
+        poster: DEMO_POSTER,
         accent: "#8b5cf6",
         clickToLoad: true,
         ctaTitle: "Liked it?",
@@ -818,13 +822,13 @@ import { demoCredit } from "../content/landing";
           chapters: {
             points: [
               { time: 0, label: "Intro" },
-              { time: 18, label: "Demo" },
-              { time: 38, label: "Wrap-up" },
+              { time: 4, label: "Demo" },
+              { time: 8, label: "Wrap-up" },
             ],
           },
           actionBar: {
             enabled: true,
-            showAt: 10,
+            showAt: 5,
             title: "Try the playground →",
             button: { label: "Open", url: "https://playerstack.techskills.academy/playground" },
           },
@@ -844,7 +848,7 @@ import { demoCredit } from "../content/landing";
           "Player is gated by clickToLoad — click the play overlay first.",
           "Below the player you see 3 chapter buttons.",
           "Top-right: watermark '© ACME'. Player itself has rounded corners (custom-css).",
-          "Wait 10s into playback → action-bar 'Try the playground →' slides in.",
+          "Wait 5s into playback → action-bar 'Try the playground →' slides in.",
           "Scroll down while playing → sticky pin to corner.",
           "Pause + reload → saved-position resumes you where you left off.",
           "Watch to end → CTA-end card 'Liked it? Get the course' shows.",

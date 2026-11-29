@@ -49,14 +49,14 @@
     <div class="player">
       <player-stack
         id="my-player"
-        src="https://media.w3.org/2010/05/sintel/trailer.mp4"
+        src="https://playerstack.techskills.academy/demo.mp4"
         data-config='{
           "chapters": {
             "points": [
               { "time": 0, "label": "Intro" },
-              { "time": 30, "label": "Forest scene" },
-              { "time": 90, "label": "Battle" },
-              { "time": 180, "label": "Resolution" }
+              { "time": 3, "label": "Forest scene" },
+              { "time": 6, "label": "Battle" },
+              { "time": 9, "label": "Resolution" }
             ]
           }
         }'
@@ -64,6 +64,10 @@
     </div>
 
     <ul class="chapters" id="chapters"></ul>
+    <p>
+      Sample video: <a href="https://durian.blender.org/">Sintel Trailer</a>, &copy; Blender
+      Foundation, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.
+    </p>
 
     <script src="https://playerstack.techskills.academy/playerstack.min.js"></script>
     <script type="module">
