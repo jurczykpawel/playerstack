@@ -171,3 +171,29 @@ test("the muted in-player preview is not watch time", async ({ page }) => {
   const [sent] = await events(page);
   expect(sent!.watchedSeconds).toBeLessThan((await time(page)) + 0.5);
 });
+
+test("the preview starts muted, before the autopreview plugin reacts", async ({ page }) => {
+  await page.addInitScript(() => {
+    // Playback must not depend on the viewport observer being first.
+    window.IntersectionObserver = class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    } as unknown as typeof IntersectionObserver;
+    document.addEventListener(
+      "play",
+      (e) =>
+        ((window as { mutedAtPlay?: boolean }).mutedAtPlay ??= (
+          e.target as HTMLVideoElement
+        ).muted),
+      true,
+    );
+  });
+  await open(page, { preview: { enabled: true } });
+  // WebKit refuses unmuted autoplay, so only a muted element gets this far there.
+  await expect.poll(() => time(page)).toBeGreaterThan(1);
+  expect(await page.evaluate(() => (window as { mutedAtPlay?: boolean }).mutedAtPlay)).toBe(true);
+  await video(page).evaluate((v: HTMLVideoElement) => v.pause());
+  await expect(video(page)).toHaveJSProperty("paused", true);
+  expect(await events(page)).toHaveLength(0);
+});
