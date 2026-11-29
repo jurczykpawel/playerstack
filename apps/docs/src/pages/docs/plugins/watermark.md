@@ -96,14 +96,14 @@ This is a deterrent, not DRM:
 
 - It is ordinary HTML over the video. It is not burned into the file, so anyone who gets the video URL or file gets it without the watermark.
 - `reinsert` restores the overlay after its element is removed from `<player-stack>`. It does not stop anyone from hiding it with CSS or developer tools, editing its content, removing the player or changing your page's scripts. Recordings can also be cropped or blurred.
-- On iPhone, Safari offers only the native fullscreen of the video itself, which hides every HTML overlay, including this one. Picture-in-picture windows show only the video too.
+- The native video fullscreen (used where the browser has no element fullscreen, see [Fullscreen](/docs/api#fullscreen)) hides every HTML overlay, including this one. Picture-in-picture windows show only the video too.
 
 ## Behavior
 
 - Renders into the wrapper around the inner media element so the watermark sits inside the player frame, not over the page
 - Only a linked watermark (`href`) takes pointer events; without a link, clicks pass through to the player
 - Bottom corners stay above the control bar: the distance from the bottom edge is the larger of `margin` and `--ps-control-bar-clearance` (default `48px`). Override it on `player-stack`, for example `player-stack { --ps-control-bar-clearance: 0px; }` when the control bar is hidden, or raise it for a taller custom bar
-- Visible in fullscreen, because the whole `<player-stack>` goes fullscreen (not in the native iPhone video fullscreen, see [Fullscreen](/docs/api#fullscreen))
+- Visible in fullscreen, because the whole `<player-stack>` goes fullscreen (not in the native video fullscreen, see [Fullscreen](/docs/api#fullscreen))
 - The text mode uses a small semi-transparent pill so it stays readable on bright frames
 
 ## Security

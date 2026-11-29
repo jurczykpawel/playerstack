@@ -28,6 +28,7 @@ All notable changes to Playerstack will be documented in this file.
 
 ### Fixed
 
+- Fullscreen button without element fullscreen (some iPhones) or with a rejected request: it opens the video's native fullscreen, also before the video has loaded (iOS used to throw there, so the click did nothing), and it is hidden for embeds that have no such mode instead of doing nothing (#37).
 - A plugin whose `init()` throws no longer stops the plugins after it (for example an invalid `preview.threshold` used to switch off the e-mail gate). The error is logged and `<player-stack>` dispatches `playerstack:error` with `reason: "plugin-init"` and the plugin name. A source the `sources` plugin rejects is cleared, so a click-to-load thumbnail never loads it.
 - `sources`: YouTube and Vimeo URLs with a scheme other than `http:` or `https:` (for example `javascript://www.youtube.com/...`) are rejected like the other providers. The core picks the YouTube, Vimeo, Wistia or Twitch element from the URL's host, as the parsers do, so a host such as `evil.example/?youtube.com` no longer gets a provider element.
 - `email-gate`: `webhookUrl` and `challengeUrl` must be `https:`; plain `http:` works only on loopback (`localhost`, `127.0.0.1`, `[::1]`) for local development. A challenge with `maxnumber` above 10,000,000 is refused. The submitted `src` drops its fragment and every query parameter except the video ids `v`, `video` and `channel`, so signed-URL tokens no longer reach the webhook. **Migration:** move an `http:` lead endpoint to `https:`.

@@ -23,8 +23,8 @@ async function playMuted(page: Page) {
 test("plays natively and enters fullscreen on <player-stack> with overlays inside", async ({
   page,
 }, info) => {
-  // iPhone WebKit has no element fullscreen: MP4 behaves the same way there (measured
-  // 2026-11-28), so the iPhone project checks playback and overlays only.
+  // The iPhone profile has no element fullscreen (see fullscreen-native.spec.ts), so that
+  // project checks playback and overlays only.
   const elementFullscreen = info.project.name !== "ios-chrome";
   const fetched = await openEmbed(page, SOURCES.hls, {
     watermark: { enabled: true, text: "viewer@example.com" },
