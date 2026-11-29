@@ -1,6 +1,7 @@
 import { test, expect, type Page, type Request } from "@playwright/test";
 import { readFileSync, existsSync } from "fs";
 import { join } from "path";
+import { fulfillMp4 } from "./media";
 
 export const DIST = join(__dirname, "../../packages/embed/dist");
 export const ORIGIN = "https://ps.test";
@@ -19,7 +20,9 @@ export function observeStandalone(): void {
     Page,
     { requests: string[]; console: string[]; pageErrors: string[] }
   >();
-  test.beforeEach(({ page }) => {
+  test.beforeEach(async ({ page }) => {
+    // The test MP4 is served from the repository: the public host may refuse test browsers.
+    await page.route(SOURCES.mp4, fulfillMp4);
     const observation = {
       requests: [] as string[],
       console: [] as string[],

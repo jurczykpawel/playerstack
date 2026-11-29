@@ -1,6 +1,12 @@
 import { test, expect } from "@playwright/test";
+import { fulfillMp4 } from "./media";
+import { SOURCES } from "./standalone-helpers";
 
 test.describe("playground embed", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.route(SOURCES.mp4, fulfillMp4);
+  });
+
   test("YouTube source renders as <youtube-video> element", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("player-stack").first()).toBeVisible();
@@ -14,7 +20,7 @@ test.describe("playground embed", () => {
     const mp4Player = page.locator("player-stack").nth(1);
     await expect(mp4Player).toBeVisible();
     const video = mp4Player.locator("video");
-    await expect(video).toHaveAttribute("src", "https://media.w3.org/2010/05/sintel/trailer.mp4");
+    await expect(video).toHaveAttribute("src", SOURCES.mp4);
   });
 
   test("MP4 source actually loads (no CORS gate, no crossorigin attribute by default)", async ({
