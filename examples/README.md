@@ -29,6 +29,10 @@ python3 -m http.server 8000
 
 Framework examples (React/Vue/Astro/Next.js) have their own install/run instructions in their README.
 
+## Sample video
+
+The MP4 examples load a 12-second, silent excerpt of the Sintel trailer from the documentation site (`https://playerstack.techskills.academy/demo.mp4` and `demo-poster.webp`). Sintel Trailer, Durian Open Movie Team, (c) copyright Blender Foundation | https://durian.blender.org/, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/); details in [NOTICE](../NOTICE). Use your own video in your site.
+
 ## Using local Playerstack
 
 By default, every example loads the standalone script hosted by the documentation site. The URL follows the currently hosted build; download and self-host a copy if you need to pin the artifact. To test against the local build instead:

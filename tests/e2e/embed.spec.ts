@@ -1,10 +1,12 @@
 import { test, expect } from "@playwright/test";
 import { fulfillMp4 } from "./media";
-import { SOURCES } from "./standalone-helpers";
+
+// The sample hosted with the docs, answered from the repository copy.
+const SAMPLE = "https://playerstack.techskills.academy/demo.mp4";
 
 test.describe("playground embed", () => {
   test.beforeEach(async ({ page }) => {
-    await page.route(SOURCES.mp4, fulfillMp4);
+    await page.route(SAMPLE, fulfillMp4);
   });
 
   test("YouTube source renders as <youtube-video> element", async ({ page }) => {
@@ -20,7 +22,7 @@ test.describe("playground embed", () => {
     const mp4Player = page.locator("player-stack").nth(1);
     await expect(mp4Player).toBeVisible();
     const video = mp4Player.locator("video");
-    await expect(video).toHaveAttribute("src", SOURCES.mp4);
+    await expect(video).toHaveAttribute("src", SAMPLE);
   });
 
   test("MP4 source actually loads (no CORS gate, no crossorigin attribute by default)", async ({
