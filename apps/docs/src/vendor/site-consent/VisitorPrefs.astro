@@ -1,0 +1,22 @@
+---
+// site-consent 0.3.1 sha256:c60ec7b9f1f85558. Generated copy: change packages/site-consent in the trackstack repo and run npm run vendor.
+/**
+ * Consent and analytics of a site, as early in <head> as possible: Umami without cookies at once, Consent Mode v2 denied by default,
+ * the banner, and GTM only after consent. Writes no data when the config names nothing to load.
+ * <VisitorPrefs site={config} styles={css} /> with config of type SiteConsentConfig (build time); the footer link is the site's own.
+ * `styles` (optional): the site's own banner CSS, added after the library's. It travels as a data block because Astro bundles the <script> below and cannot give it props.
+ */
+import { requirePolicyHref, resolveSite, type SiteConsentConfig } from './config';
+interface Props { site: SiteConsentConfig; styles?: string }
+const site = resolveSite(Astro.props.site);
+requirePolicyHref(site);
+const enabled = site.tools.length > 0 || Boolean(site.umami);
+// A data block, not code: it needs no CSP hash. `<` is escaped so the JSON cannot close the element.
+// data-tsa-consent: the marker tsa-design-system's consent-check.mjs looks for, until that script reads the id.
+---
+{enabled && Astro.props.styles && <script is:inline type="application/json" id="visitor-prefs-styles" set:html={JSON.stringify(Astro.props.styles).replace(/</g, '\\u003c')} />}
+{enabled && <script is:inline type="application/json" id="visitor-prefs-config" data-tsa-consent set:html={JSON.stringify(site).replace(/</g, '\\u003c')} />}
+<script>
+  import { bootstrap, startVisitorPrefs } from './loader';
+  bootstrap(window, (site) => startVisitorPrefs(site, () => import('vanilla-cookieconsent/dist/cookieconsent.css?inline').then((css) => css.default)));
+</script>

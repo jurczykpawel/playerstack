@@ -1,5 +1,9 @@
 ---
-import Analytics from "../components/Analytics.astro";
+import VisitorPrefs from "../vendor/site-consent/VisitorPrefs.astro";
+import { consent } from "../consent";
+
+// Dark theme of the shared banner, matching the site palette.
+const ccTheme = "#cc-main{--cc-bg:#141821;--cc-primary-color:#e8eaed;--cc-secondary-color:#9aa3b2;--cc-btn-primary-bg:#008aff;--cc-btn-primary-border-color:#008aff;--cc-btn-primary-hover-bg:#2a9dff;--cc-btn-primary-hover-border-color:#2a9dff;--cc-btn-secondary-bg:#222836;--cc-btn-secondary-color:#e8eaed;--cc-btn-secondary-border-color:#222836;--cc-btn-secondary-hover-bg:#2c3446;--cc-btn-secondary-hover-border-color:#2c3446;--cc-separator-border-color:rgba(255,255,255,.1);--cc-cookie-category-block-bg:#1b2030;--cc-toggle-on-bg:#008aff;--cc-toggle-off-bg:#3a4256;--cc-link-color:#4db0ff;--cc-footer-bg:#141821;--cc-footer-color:#9aa3b2;--cc-footer-border-color:rgba(255,255,255,.06)}";
 
 interface Props {
   title: string;
@@ -20,6 +24,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <VisitorPrefs site={consent} styles={ccTheme} />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="canonical" href={canonical} />
     <link
@@ -57,11 +62,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         url: Astro.site?.toString(),
       })}
     />
-    <Analytics location="head" />
     <slot name="head" />
   </head>
   <body>
-    <Analytics location="body" />
     <slot />
     <footer class="tsa-ecosystem">
       Part of the <a href="https://techskills.academy">TechSkills Academy</a> ecosystem
@@ -69,7 +72,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       · <a href="https://techskills.academy/#ekosystem">Open source</a>
     </footer>
     <div class="tsa-footer-meta">
-      <a href="#cookie-preferences" data-cc="show-preferences">Cookie preferences</a>
+      <a href="#cookie-preferences" data-cc="show-preferences">Cookie settings</a>
     </div>
   </body>
 </html>
