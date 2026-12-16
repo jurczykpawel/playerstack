@@ -1,6 +1,20 @@
 ---
-import VisitorPrefs from "../vendor/site-consent/VisitorPrefs.astro";
-import { consent } from "../consent";
+
+// Shared consent module (trackstack site-consent), served by the cookiestack-edge Worker at /_c/consent.js.
+// Config as a data block: Consent Mode defaults, cookieless Umami, banner, GTM after consent. Meta Pixel and GA4 are tags of the GTM container.
+const consent = {
+  gtmId: import.meta.env.PUBLIC_GTM_ID,
+  tools: ["ga4", "meta-pixel"],
+  umami: {
+    websiteId: import.meta.env.PUBLIC_UMAMI_WEBSITE_ID,
+    src: import.meta.env.PUBLIC_UMAMI_SRC,
+    domains: "playerstack.techskills.academy",
+  },
+  sourceBrand: "playerstack",
+  cookie: { name: "playerstack_consent", days: 365 },
+  policyHref: "https://techskills.academy/polityka-prywatnosci",
+};
+const json = (value: unknown) => JSON.stringify(value).replace(/</g, "\\u003c");
 
 // Dark theme of the shared banner, matching the site palette.
 const ccTheme = "#cc-main{--cc-bg:#141821;--cc-primary-color:#e8eaed;--cc-secondary-color:#9aa3b2;--cc-btn-primary-bg:#008aff;--cc-btn-primary-border-color:#008aff;--cc-btn-primary-hover-bg:#2a9dff;--cc-btn-primary-hover-border-color:#2a9dff;--cc-btn-secondary-bg:#222836;--cc-btn-secondary-color:#e8eaed;--cc-btn-secondary-border-color:#222836;--cc-btn-secondary-hover-bg:#2c3446;--cc-btn-secondary-hover-border-color:#2c3446;--cc-separator-border-color:rgba(255,255,255,.1);--cc-cookie-category-block-bg:#1b2030;--cc-toggle-on-bg:#008aff;--cc-toggle-off-bg:#3a4256;--cc-link-color:#4db0ff;--cc-footer-bg:#141821;--cc-footer-color:#9aa3b2;--cc-footer-border-color:rgba(255,255,255,.06)}";
@@ -24,7 +38,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <VisitorPrefs site={consent} styles={ccTheme} />
+    <script is:inline type="application/json" id="visitor-prefs-styles" set:html={json(ccTheme)} />
+    <script is:inline type="application/json" id="visitor-prefs-config" set:html={json(consent)} />
+    <script is:inline src="/_c/consent.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="canonical" href={canonical} />
     <link

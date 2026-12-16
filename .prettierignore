@@ -12,5 +12,4 @@ apps/docs/public/playerstack.min.js
 apps/docs/public/playerstack.min.js.map
 apps/playground/playerstack.min.js
 apps/playground/playerstack.min.js.map
-# Generated copy of trackstack packages/site-consent (npm run vendor)
-apps/docs/src/vendor/
+apps/docs/public/_c/
