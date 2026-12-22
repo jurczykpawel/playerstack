@@ -1,19 +1,7 @@
 ---
 
-// Shared consent module (trackstack site-consent), served by the cookiestack-edge Worker at /_c/consent.js.
-// Config as a data block: Consent Mode defaults, cookieless Umami, banner, GTM after consent. Meta Pixel and GA4 are tags of the GTM container.
-const consent = {
-  gtmId: import.meta.env.PUBLIC_GTM_ID,
-  tools: ["ga4", "meta-pixel"],
-  umami: {
-    websiteId: import.meta.env.PUBLIC_UMAMI_WEBSITE_ID,
-    src: import.meta.env.PUBLIC_UMAMI_SRC,
-    domains: "playerstack.techskills.academy",
-  },
-  sourceBrand: "playerstack",
-  cookie: { name: "playerstack_consent", days: 365 },
-  policyHref: "https://techskills.academy/polityka-prywatnosci",
-};
+// Shared consent module, served by the cookiestack-edge Worker at /_c/consent.js with the settings of this host built in
+// (TrackStack, instances/tsa). public/_c/consent.js is the fallback copy, written by TrackStack `sync`. The page only brings the theme.
 const json = (value: unknown) => JSON.stringify(value).replace(/</g, "\\u003c");
 
 // Dark theme of the shared banner, matching the site palette.
@@ -39,7 +27,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   <head>
     <meta charset="UTF-8" />
     <script is:inline type="application/json" id="visitor-prefs-styles" set:html={json(ccTheme)} />
-    <script is:inline type="application/json" id="visitor-prefs-config" set:html={json(consent)} />
     <script is:inline src="/_c/consent.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="canonical" href={canonical} />
