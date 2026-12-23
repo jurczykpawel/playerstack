@@ -73,8 +73,10 @@ it("ships hardened separately and keeps the open email configuration within its 
   // Bun 1.4.5, same method): 52,978 B / 49,056 B, limits rounded up to the next 100 B.
   // 2026-11-28, the in-player preview <video> is muted before it connects (#43, +10 B in
   // playerstack.min.js, Bun 1.4.5, same method): 52,988 B / 49,066 B, limits unchanged.
-  expect(sizes.reduce((sum, size) => sum + size, 0)).toBeLessThanOrEqual(53000);
-  expect(sizes.slice(0, -1).reduce((sum, size) => sum + size, 0)).toBeLessThanOrEqual(49100);
+  // 2026-12-23, relative src and poster addresses (#75, +168 B in playerstack.min.js, same method):
+  // 53,155 B / 49,234 B, limits rounded up to the next 100 B.
+  expect(sizes.reduce((sum, size) => sum + size, 0)).toBeLessThanOrEqual(53200);
+  expect(sizes.slice(0, -1).reduce((sum, size) => sum + size, 0)).toBeLessThanOrEqual(49300);
   // The card modes behind ctaEnd.at/atPercent/frequency ship separately.
   const timed = "playerstack-cta-end-timed.js";
   expect(sources(timed).some((source) => source.endsWith("timed.ts"))).toBe(true);
