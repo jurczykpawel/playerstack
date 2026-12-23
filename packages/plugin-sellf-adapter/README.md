@@ -11,7 +11,7 @@ This plugin is not part of the standalone script. The `@playerstack/*` packages 
 ## Use
 
 ```ts
-// sellf-provider.ts — import it first in your entry file: import "./sellf-provider";
+// sellf-provider.ts — import it in your entry file: import "./sellf-provider";
 import { createSellfConfigProvider } from "@playerstack/plugin-sellf-adapter";
 import { setConfigProviderForElement } from "@playerstack/core/element";
 
@@ -33,7 +33,7 @@ setConfigProviderForElement(provider);
 // Then on your page:
 ```
 
-`@playerstack/core` defines `<player-stack>` as soon as it is imported (plugins import it too), and players already on the page start with the provider installed at that moment. Install the provider from `@playerstack/core/element` in a module that is the first import of your entry file. The hosted `playerstack.min.js` always uses the default provider; a custom provider needs a custom build (see `examples/12-sellf-integration`).
+`@playerstack/core` defines `<player-stack>` as soon as it is imported (plugins import it too), and players already on the page read their config once every module your entry file imports statically has run. Install the provider from `@playerstack/core/element` in any of those modules; one installed later (after an `await` or a dynamic import) misses the players already on the page. The hosted `playerstack.min.js` always uses the default provider; a custom provider needs a custom build (see `examples/12-sellf-integration`).
 
 ```html
 <player-stack data-sellf-product="abc123"></player-stack>

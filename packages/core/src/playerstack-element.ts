@@ -130,6 +130,10 @@ export class PlayerstackElement extends HTMLElement {
     const generation = ++this.bootGeneration;
     // Attributes present now are read by the config provider below.
     this.pendingAttrs.clear();
+    // Importing the core starts the players already on the page. Let the other modules
+    // of that import run first, so the order of a custom config provider does not matter.
+    await null;
+    if (generation !== this.bootGeneration) return;
     let config: PlayerstackConfig;
     try {
       config = withAbsoluteUrls(restartConfig ?? (await configProvider.load(this)));

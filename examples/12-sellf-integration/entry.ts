@@ -3,8 +3,7 @@
 // does not include the Sellf adapter, so this example builds from the repo:
 //   bun build examples/12-sellf-integration/entry.ts --format=iife --minify \
 //     --outfile examples/12-sellf-integration/dist/playerstack-sellf.js
-// 1. Install the Sellf config provider BEFORE anything defines <player-stack>
-//    (must stay the first import).
+// 1. Install the Sellf config provider.
 import "./sellf-provider";
 import { Playerstack } from "../../packages/core/src/playerstack";
 import { sourcesPlugin } from "../../packages/plugin-sources/src/index";

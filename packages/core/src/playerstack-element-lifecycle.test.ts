@@ -165,6 +165,17 @@ describe("lifecycle while the provider downloads", () => {
 });
 
 describe("lifecycle while the config loads", () => {
+  it("uses a config provider installed later in the same script run", async () => {
+    const el = document.createElement("player-stack");
+    document.body.appendChild(el); // what importing the core does to a player already on the page
+    const load = vi.fn(async () => ({ src: "https://example.com/cms.mp4" }));
+    setConfigProviderForElement({ name: "cms", load });
+    await vi.waitFor(() =>
+      expect(el.querySelector("video")?.getAttribute("src")).toBe("https://example.com/cms.mp4"),
+    );
+    expect(load).toHaveBeenCalledOnce();
+  });
+
   it("builds one controller after a move during an asynchronous config load", async () => {
     const loads: ReturnType<typeof deferred<PlayerstackConfig>>[] = [];
     setConfigProviderForElement({
@@ -180,7 +191,9 @@ describe("lifecycle while the config loads", () => {
     document.body.innerHTML = `<div id="a"></div><div id="b"></div>`;
     const el = document.createElement("player-stack");
     document.getElementById("a")!.appendChild(el);
+    await vi.waitFor(() => expect(loads).toHaveLength(1));
     document.getElementById("b")!.appendChild(el);
+    await vi.waitFor(() => expect(loads).toHaveLength(2));
     for (const d of loads) d.resolve({ src: "https://example.com/v.mp4" });
     await vi.waitFor(() => expect(el.querySelector("video")).not.toBeNull());
     await flush();

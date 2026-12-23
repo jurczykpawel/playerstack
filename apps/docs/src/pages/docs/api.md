@@ -95,7 +95,7 @@ interface ConfigProvider {
 
 The default is `createInlineConfigProvider()`, which reads `src`, `poster`, `title`, `preload` attributes plus the `data-config` JSON attribute. JSON wins on merge when the player starts; a later change to one of those attributes (during or after start) overrides the JSON value.
 
-Replace the default in a module that your entry file imports first:
+Replace the default in a module that your entry file imports:
 
 ```ts
 // config-provider.ts
@@ -105,11 +105,11 @@ setConfigProviderForElement(myProvider);
 
 ```ts
 // main.ts
-import "./config-provider"; // must stay the first import
+import "./config-provider";
 import { Playerstack } from "@playerstack/core";
 ```
 
-`@playerstack/core` defines `<player-stack>` as soon as it is imported (plugins import it too), and players already on the page start with the provider installed at that moment. Install the provider from `@playerstack/core/element` in a module that is the first import of your entry file. The hosted `playerstack.min.js` always uses the default provider; a custom provider needs a custom build (see `examples/12-sellf-integration`).
+`@playerstack/core` defines `<player-stack>` as soon as it is imported (plugins import it too), and players already on the page read their config once every module your entry file imports statically has run. Install the provider from `@playerstack/core/element` in any of those modules; one installed later (after an `await` or a dynamic import) misses the players already on the page. The hosted `playerstack.min.js` always uses the default provider; a custom provider needs a custom build (see `examples/12-sellf-integration`).
 
 See [sellf-adapter](/docs/plugins/sellf-adapter) for an example.
 

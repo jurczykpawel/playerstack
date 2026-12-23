@@ -63,7 +63,7 @@ python3 -m http.server 8000
 # open http://localhost:8000
 ```
 
-`sellf-provider.ts` (the first import of `entry.ts`) installs the Sellf config provider before `<player-stack>` is defined. Do not replace it with an inline `fetch` into `data-config`: the adapter keeps an allowlist of fields the remote API may set, so it cannot point analytics or lead-capture requests at a URL you did not choose.
+`sellf-provider.ts` (imported by `entry.ts`) installs the Sellf config provider. Do not replace it with an inline `fetch` into `data-config`: the adapter keeps an allowlist of fields the remote API may set, so it cannot point analytics or lead-capture requests at a URL you did not choose.
 
 > Note: this example assumes a Sellf endpoint exists. The fetch will 404 against real `sellf.app` unless you have a configured product. The demo is for showing the integration pattern.
 
