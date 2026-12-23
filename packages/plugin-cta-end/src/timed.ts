@@ -91,6 +91,10 @@ export function startTimedCta(
     // Resumed further in (for example a saved position): the opening card is moot.
     else done = true;
   };
+  // WebKit now and then plays without a `playing` event, so progress counts as a start too.
+  const onProgress = () => {
+    if (player.paused === false && (player.currentTime ?? 0) > 0) onStart();
+  };
   const onTime = () => {
     if (previewing()) return;
     const time = player.currentTime ?? 0;
@@ -110,10 +114,11 @@ export function startTimedCta(
   };
 
   const listeners: [string, () => void][] = [
-    at === "end" ? ["ended", fire] : at === "start" ? ["playing", onStart] : ["timeupdate", onTime],
+    at === "end" ? ["ended", fire] : ["timeupdate", at === "start" ? onProgress : onTime],
     ["play", onPlay],
     ["emptied", onNewSource],
   ];
+  if (at === "start") listeners.push(["playing", onStart]);
   for (const [name, listener] of listeners) player.addEventListener(name, listener);
   if (at === "start" && player.paused === false) onStart();
 

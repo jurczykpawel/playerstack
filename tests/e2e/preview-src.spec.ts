@@ -37,20 +37,19 @@ function fulfillRange(route: Route, { body, type }: { body: Buffer; type: string
   });
 }
 
-// Records the first `playing` of the full video from the page's first moment, so a
-// slow host that plays on before the test measures cannot skew the start state.
+// Records the start of the full video from the page's first moment, so a slow host
+// that plays on before the test measures cannot skew the start state. WebKit now and
+// then plays without a `playing` event (13 of 700 starts), so progress counts too.
 async function open(page: Page, extra: Record<string, unknown> = {}, below = "") {
   await page.addInitScript(() => {
-    document.addEventListener(
-      "playing",
-      (event) => {
-        const v = event.target as HTMLVideoElement;
-        const w = window as unknown as { __start?: { time: number; muted: boolean } };
-        if (!w.__start && !v.classList.contains("playerstack-preview"))
-          w.__start = { time: v.currentTime, muted: v.muted };
-      },
-      true,
-    );
+    const record = (event: Event) => {
+      const v = event.target as HTMLVideoElement;
+      const w = window as unknown as { __start?: { time: number; muted: boolean } };
+      if (w.__start || v.classList.contains("playerstack-preview")) return;
+      if (event.type === "playing" || (!v.paused && v.currentTime > 0))
+        w.__start = { time: v.currentTime, muted: v.muted };
+    };
+    for (const name of ["playing", "timeupdate"]) document.addEventListener(name, record, true);
   });
   const requests = { full: 0, preview: 0 };
   page.on("request", (request) => {

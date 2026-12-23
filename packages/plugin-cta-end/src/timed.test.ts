@@ -212,6 +212,18 @@ describe("cta-end shown at the start", () => {
     expect(f.overlay()).toBeNull();
   });
 
+  it("shows without a playing event, once playback has moved on", async () => {
+    const f = await setup({ at: "start" });
+    f.at(0.1); // scrubbing while paused
+    expect(f.overlay()).toBeNull();
+    f.player.paused = false;
+    f.at(0); // play() is pending
+    expect(f.overlay()).toBeNull();
+    f.at(0.2);
+    expect(f.overlay()).not.toBeNull();
+    expect(f.events).toEqual([["cta:show", { at: "start" }]]);
+  });
+
   it("catches playback that started before the module loaded", async () => {
     const f = await setup({ at: "start" }, {}, { paused: false, currentTime: 0.3 });
     expect(f.overlay()).not.toBeNull();
