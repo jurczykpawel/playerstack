@@ -28,6 +28,7 @@ All notable changes to Playerstack will be documented in this file.
 
 ### Fixed
 
+- Relative file addresses (`film.mp4`, `/v.mp4`, `../v.m3u8`, `//host/v.webm`) in `src` play instead of failing with "cannot resolve source"; they resolve against the page address, `<base href>` included. A relative `poster` image is now shown instead of being ignored. Plugins, analytics and email-gate receive the absolute URL (#75).
 - Docs playground, local playground and examples play the sample video hosted with the docs (`/demo.mp4`, 12 s, no sound) instead of `media.w3.org`, which can refuse browser requests. Preset and example timings fit the shorter clip (#69).
 - Fullscreen button without element fullscreen (some iPhones) or with a rejected request: it opens the video's native fullscreen, also before the video has loaded (iOS used to throw there, so the click did nothing), and it is hidden for embeds that have no such mode instead of doing nothing (#37).
 - In-player preview (`preview.enabled` without `preview.src`): the native `<video>` is muted from the start. It could begin with sound until the `autopreview` plugin muted it, and `analytics` then counted the preview as watch time (#43).

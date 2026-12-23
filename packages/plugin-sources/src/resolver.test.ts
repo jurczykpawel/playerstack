@@ -85,3 +85,18 @@ describe("resolveSource", () => {
     );
   });
 });
+
+describe("resolveSource with relative addresses", () => {
+  it.each([
+    ["/demo/v.mp4", "mp4"],
+    ["film.mp4", "mp4"],
+    ["../v.m3u8", "hls"],
+    ["//host.test/v.webm", "webm"],
+  ])("resolves %s against the page address", (input, type) => {
+    const base = document.createElement("base");
+    base.href = "https://site.test/pages/";
+    document.head.appendChild(base);
+    expect(resolveSource(input)).toEqual({ type });
+    base.remove();
+  });
+});

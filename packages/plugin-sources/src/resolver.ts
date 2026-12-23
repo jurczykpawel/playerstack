@@ -1,3 +1,4 @@
+import { resolveRelativeUrl } from "@playerstack/core/safe-html";
 import { parseYouTube, type YouTubeSource } from "./parsers/youtube";
 import { parseVimeo, type VimeoSource } from "./parsers/vimeo";
 import { parseWistia, type WistiaSource } from "./parsers/wistia";
@@ -21,7 +22,7 @@ const PARSERS = [
 
 export function resolveSource(input: string): ResolvedSource | null {
   if (!input) return null;
-  const trimmed = input.trim();
+  const trimmed = resolveRelativeUrl(input.trim());
   if (!trimmed) return null;
 
   for (const parser of PARSERS) {

@@ -14,7 +14,7 @@ import { addTranslation } from "media-chrome/dist/utils/i18n.js";
 import { createEventBus, type EventBus } from "./events";
 import { createInlineConfigProvider, type ConfigProvider, type PlayerstackConfig } from "./config";
 import { createPluginRegistry, dispatchPlayerError, type PlayerstackPlugin } from "./plugins";
-import { isSafeHttpUrl } from "./safe-html";
+import { IMAGE_FILE, isSafeHttpUrl, resolveRelativeUrl } from "./safe-html";
 import { onAccent } from "./overlay";
 import { ensureMediaElement, type MediaElementTag } from "./providers";
 import { detectElementTag } from "./element-tag";
@@ -33,6 +33,13 @@ export function setPluginsForElement(plugins: readonly PlayerstackPlugin[]): voi
 
 export function setConfigProviderForElement(provider: ConfigProvider): void {
   configProvider = provider;
+}
+
+/** Everything downstream (element choice, plugins, payloads) sees absolute URLs. */
+function withAbsoluteUrls(config: PlayerstackConfig): PlayerstackConfig {
+  const next = { ...config, src: resolveRelativeUrl(config.src) };
+  if (next.poster) next.poster = resolveRelativeUrl(next.poster, IMAGE_FILE);
+  return next;
 }
 
 interface PreviewConfig {
@@ -91,9 +98,12 @@ export class PlayerstackElement extends HTMLElement {
       this.reboot();
       return;
     }
-    if ((name === "src" || name === "poster") && !isSafeHttpUrl(value)) {
-      this.mediaPlayer.removeAttribute(name);
-      return;
+    if (name === "src" || name === "poster") {
+      value = resolveRelativeUrl(value, name === "poster" ? IMAGE_FILE : undefined);
+      if (!isSafeHttpUrl(value)) {
+        this.mediaPlayer.removeAttribute(name);
+        return;
+      }
     }
     this.mediaPlayer.setAttribute(name, value);
   }
@@ -122,7 +132,7 @@ export class PlayerstackElement extends HTMLElement {
     this.pendingAttrs.clear();
     let config: PlayerstackConfig;
     try {
-      config = restartConfig ?? (await configProvider.load(this));
+      config = withAbsoluteUrls(restartConfig ?? (await configProvider.load(this)));
     } catch (err) {
       console.error("[playerstack]", (err as Error).message);
       return;
@@ -223,7 +233,7 @@ export class PlayerstackElement extends HTMLElement {
       else if (value !== null) next[name as "src" | "poster" | "title"] = value;
     }
     this.pendingAttrs.clear();
-    return next;
+    return withAbsoluteUrls(next);
   }
 
   private buildMediaController(

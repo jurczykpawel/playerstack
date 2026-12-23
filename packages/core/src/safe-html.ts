@@ -60,6 +60,28 @@ export function isSafeHttpUrl(url: string | undefined | null): url is string {
   }
 }
 
+const MEDIA_FILE = /\.(mp4|m3u8|webm|mpd)$/i;
+export const IMAGE_FILE = /\.(avif|gif|jpe?g|png|svg|webp)$/i;
+
+/**
+ * A relative file address (`film.mp4`, `/v.m3u8`, `//host/v.webm`) as an
+ * absolute http(s) URL, resolved like any link on the page (`<base>` included).
+ * Everything else is returned as written, for the caller to accept or reject.
+ */
+export function resolveRelativeUrl<T extends string | undefined>(input: T, file = MEDIA_FILE) {
+  try {
+    new URL(input!);
+  } catch {
+    try {
+      const url = new URL(input!, document.baseURI);
+      if (/^https?:$/.test(url.protocol) && file.test(url.pathname)) return url.href;
+    } catch {
+      // No page address to resolve against.
+    }
+  }
+  return input;
+}
+
 /**
  * Render an HTML fragment through a tag + attribute whitelist. Anchors get
  * `rel="noopener noreferrer"` and `target="_blank"` applied. Returns the

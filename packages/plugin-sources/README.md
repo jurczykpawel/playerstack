@@ -57,6 +57,8 @@ Now any of these work without per-source configuration:
 | WebM    | any `https://...*.webm`                                                                                                                                        |
 | DASH    | any `https://...*.mpd`                                                                                                                                         |
 
+A file on your own site can be written relative to the page (`film.mp4`, `/video/film.mp4`, `../v.m3u8`, `//cdn.example.com/v.webm`); it resolves like any link, `<base href>` included, and needs a `.mp4`, `.m3u8`, `.webm` or `.mpd` extension.
+
 Extension matching is case-insensitive. Non-https schemes are rejected. Unknown formats produce a clear error.
 
 ### Twitch — required `parent` config
