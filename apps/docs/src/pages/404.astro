@@ -1,0 +1,23 @@
+---
+// Cloudflare Pages serves this with status 404 for every unknown path.
+import Base from "../layouts/Base.astro";
+---
+
+<Base title="Page not found — Playerstack" description="This page does not exist." noindex>
+  <main>
+    <h1>Page not found</h1>
+    <p>There is nothing at this address.</p>
+    <p class="links">
+      <a href="/">Home page</a>
+      <a href="/docs">Documentation</a>
+    </p>
+  </main>
+</Base>
+
+<style>
+  main { min-height: 60vh; display: grid; place-content: center; text-align: center; padding: 48px 24px; }
+  h1, p { margin: 0 0 12px; }
+  p { color: var(--muted); }
+  .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px; }
+  .links a { display: inline-block; padding: 10px 4px; color: var(--accent); }
+</style>

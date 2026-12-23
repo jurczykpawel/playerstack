@@ -95,8 +95,8 @@ function validate(manifest: unknown): VersionManifest {
 /**
  * Downloads every version the live site lists into `dist/v/`, verifying each
  * file against its SRI hash, and writes the merged manifest. A missing
- * manifest starts the history: a 404, or an HTML page (Pages serves the home
- * page for unknown paths while the site has no 404.html). Any other failure,
+ * manifest starts the history: a 404, or an HTML page (what Pages serves for
+ * unknown paths on a site without 404.html). Any other failure,
  * including a manifest that is not valid JSON, aborts the deploy so published
  * versions are never dropped silently.
  */

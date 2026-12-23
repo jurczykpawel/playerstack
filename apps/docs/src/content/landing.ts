@@ -393,7 +393,7 @@ export const en = {
       },
       {
         q: "Does it work with my framework?",
-        a: "It's a standard custom element, so it works with plain HTML and with React, Vue, Svelte, Astro, Next.js or anything that renders HTML. Examples ship for each.",
+        a: "It's a standard custom element, so it works with plain HTML and with React, Vue, Svelte, Astro, Next.js or anything that renders HTML. The repository has examples for plain HTML, React, Vue, Astro, Next.js, Tailwind and WordPress.",
       },
       {
         q: "What about GDPR and cookies?",

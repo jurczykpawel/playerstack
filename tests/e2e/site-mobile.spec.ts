@@ -18,10 +18,11 @@ const TYPES: Record<string, string> = {
   ".txt": "text/plain",
 };
 
-// Every built HTML page, as a URL path ("/" and "/docs/api/").
+// Every built HTML page, as a URL path ("/", "/docs/api/" and "/404.html").
 function pagesIn(dir: string, prefix = "/"): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     if (entry.isDirectory()) return pagesIn(join(dir, entry.name), `${prefix}${entry.name}/`);
+    if (entry.name === "404.html") return [`${prefix}404.html`];
     return entry.name === "index.html" ? [prefix] : [];
   });
 }
@@ -38,6 +39,13 @@ const WIDE_FALLBACK = `
 test.skip(!existsSync(join(DIST, "index.html")), "docs site not built");
 test("the docs site has pages to check", () => {
   expect(PAGES.length).toBeGreaterThan(5);
+});
+
+// Without 404.html, Cloudflare Pages answers unknown paths with the home page and 200.
+test("unknown addresses get their own page, kept out of search engines", () => {
+  const html = readFileSync(join(DIST, "404.html"), "utf8");
+  expect(html).toContain('<meta name="robots" content="noindex"');
+  expect(html).not.toContain('rel="canonical"');
 });
 
 async function serveDist(page: Page) {

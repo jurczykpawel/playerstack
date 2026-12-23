@@ -10,6 +10,7 @@ All notable changes to Playerstack will be documented in this file.
 
 ### Changed
 
+- Docs site: unknown addresses answer 404 with their own page instead of 200 with the home page, so a mistyped script URL fails as an error.
 - Docs: `branded-thumb` explains that `clickToLoad` does not hold back the poster image, so a poster from `i.ytimg.com` contacts Google before the click, and recommends a self-hosted poster for full privacy.
 - `custom-css`: `trustedCss` is scoped with native `@scope` instead of checking selectors: every rule can match only the player and its descendants, whatever its selector, and owner rules keep their previous specificity. Browsers without `@scope` (Chrome/Edge before 118, Safari before 17.4, Firefox before 146) ignore `trustedCss` entirely (fail-closed); `tokens` still apply there. Selectors such as `& ~ p` or `:not(&)` are no longer rejected, they simply cannot reach outside the player.
 - `custom-css`: CSS functions are checked against an allowlist in `trustedCss` and `tokens`; `src()`, `image()`, `cross-fade()`, `element()`, `paint()` and `attr()` are now rejected like `url()`.
