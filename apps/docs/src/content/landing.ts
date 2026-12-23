@@ -347,7 +347,7 @@ export const en = {
   frameworks: {
     eyebrow: "Works where you do",
     title: "It's a custom element. It runs everywhere.",
-    lead: "Because it's a standard Web Component, there's nothing to wrap. Copy-paste examples ship for every common stack.",
+    lead: "Because it's a standard Web Component, there's nothing to wrap. The repository has copy-paste examples for the most common stacks.",
     items: [
       "Vanilla HTML",
       "React",
