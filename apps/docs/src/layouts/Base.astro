@@ -1,4 +1,5 @@
 ---
+import Ogloszenia from "../components/Ogloszenia.astro";
 
 // Shared consent module, served by the cookiestack-edge Worker at /_c/consent.js with the settings of this host built in
 // (TrackStack, instances/tsa). public/_c/consent.js is the fallback copy, written by TrackStack `sync`. The page only brings the theme.
@@ -68,6 +69,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         url: Astro.site?.toString(),
       })}
     />
+    <Ogloszenia />
     <slot name="head" />
   </head>
   <body>
@@ -76,6 +78,11 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       Part of the <a href="https://techskills.academy">TechSkills Academy</a> ecosystem
       · <a href="https://techskills.academy/narzedzia">All tools</a>
       · <a href="https://techskills.academy/#ekosystem">Open source</a>
+      <p class="footer-author">
+        <span>Website: Paweł Jurczyk, TechSkills Academy ·</span>
+        <span><a href="https://techskills.academy/en/realizacje/#chce-strone">I want a site like this</a> ·</span>
+        <a href="https://sellf.techskills.academy/en/p/course-website-with-ai?utm_source=playerstack.techskills.academy&utm_medium=stopka">I want to learn how</a>
+      </p>
     </footer>
     <div class="tsa-footer-meta">
       <a href="#cookie-preferences" data-cc="show-preferences">Cookie settings</a>
@@ -124,6 +131,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     font-size: 0.85rem;
     color: var(--muted);
   }
+  /* Author line: wraps between its three parts, links keep a 24px touch target. */
+  .footer-author { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: 0.35em; margin: 12px 0 0; }
+  .footer-author a { display: inline-flex; align-items: center; min-height: 24px; }
   .tsa-footer-meta {
     padding: 0 16px 24px;
     text-align: center;

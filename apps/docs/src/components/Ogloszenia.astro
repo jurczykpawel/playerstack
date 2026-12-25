@@ -1,0 +1,31 @@
+---
+// Announcements from the `ogloszenia` repo: public/ogloszenia.js is its built script, /_c/ann.json its data.
+const settings = {
+  // Hosts an announcement may link to: our own sites and the shop.
+  linkHosts: ['techskills.academy', 'takeos.techskills.academy', 'sellf.techskills.academy', 'cuemera.com', 'mailstack.techskills.academy', 'get-poststack.techskills.academy',
+    'playerstack.techskills.academy', 'captions.techskills.academy', 'voicetype.techskills.academy', 'ksef.techskills.academy', 'docs.sellf.app', 'flowgrammer.pl',
+    'aiwork.com.pl', 'catrack.aiwork.com.pl', 'dragnarok.com', 'wsparcieirozwoj.org'],
+  jezyk: 'en',
+  consentCookie: 'playerstack_consent',
+  // This site has no legal, checkout or sign-in pages.
+  wykluczone: [],
+};
+---
+<script is:inline type="application/json" id="ogloszenia-ustawienia" set:html={JSON.stringify(settings)}></script>
+<script is:inline defer src="/ogloszenia.js"></script>
+<style is:global>
+  /* Announcements read role names; give them this site's colours and fonts. */
+  .og {
+    color-scheme: dark;
+    --layer: #141821;
+    --ink: var(--fg);
+    --ink-2: var(--muted);
+    --line: var(--border);
+    --accent-struct: var(--accent);
+    --accent-cta: #0a6fd6;
+    --on-accent-cta: #fff;
+    --font-text: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+    --radius-card: 14px;
+    --radius-control: 999px;
+  }
+</style>
