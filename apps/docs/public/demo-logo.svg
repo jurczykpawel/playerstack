@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="148" height="34">
+  <rect width="148" height="34" rx="17" fill="rgba(0,0,0,0.45)" />
+  <circle cx="17" cy="17" r="11" fill="none" stroke="white" stroke-width="1.5" opacity="0.8" />
+  <polygon points="13,12 24,17 13,22" fill="white" />
+  <text x="38" y="22.5" font-family="system-ui,sans-serif" font-size="13" font-weight="600" fill="white" letter-spacing="1">Your Brand</text>
+</svg>
