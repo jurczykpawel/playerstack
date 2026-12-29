@@ -45,7 +45,7 @@ test("the docs site has pages to check", () => {
 // Without 404.html, Cloudflare Pages answers unknown paths with the home page and 200.
 test("unknown addresses get their own page, kept out of search engines", () => {
   const html = readFileSync(join(DIST, "404.html"), "utf8");
-  expect(html).toContain('<meta name="robots" content="noindex"');
+  expect(html).toMatch(/<meta name="robots" content="noindex[,"]/);
   expect(html).not.toContain('rel="canonical"');
 });
 
