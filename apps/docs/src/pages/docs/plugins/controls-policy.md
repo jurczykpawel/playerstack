@@ -20,7 +20,7 @@ Brand the player with a theme color, hide controls you don't want, all via a sin
 </player-stack>
 ```
 
-This shows ONLY play, progress, and time controls. Volume, fullscreen, and speed are hidden via `display: none`. The `--ps-accent` CSS variable is set to your color.
+This shows ONLY play, progress, and time controls. Volume and fullscreen are hidden via `display: none`. The `--ps-accent` CSS variable is set to your color.
 
 ## Config
 
@@ -36,12 +36,10 @@ Unknown control names in `show` are silently ignored — safer than throwing on 
 
 ## How it works
 
-The plugin generates a single `<style data-playerstack="controls-policy">` block and injects it into `<media-player>`. The block contains:
+- `accent` and `bgOpacity` become CSS variables set on `<player-stack>` itself (`--ps-accent`, `--media-brand`, `--video-brand`, `--ps-bg-opacity`).
+- For hidden controls the plugin adds a `<style data-playerstack="controls-policy">` block to `<head>`, with `display: none` rules scoped to that player.
 
-- `:host { --ps-accent: ...; --ps-bg-opacity: ...; }` if those are set
-- `media-volume-slider, media-fullscreen-button, ... { display: none; }` for hidden controls
-
-It's deterministic, scoped, and safe to inject multiple times — the plugin replaces (not duplicates) on repeat init.
+Both are removed when the player is removed.
 
 ## Multi-instance
 

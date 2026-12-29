@@ -8,7 +8,7 @@ description: Forward Playerstack and native media events to your analytics endpo
 
 > Package: `@playerstack/plugin-analytics` ([source](https://github.com/jurczykpawel/playerstack/tree/main/packages/plugin-analytics)), not published to npm yet
 
-Forward Playerstack event-bus events (and native HTML5 media events) to your analytics. Two providers built in: a cookie-free `POST` to a custom URL, or `window.gtag` for Google Analytics 4.
+Forward Playerstack event-bus events (and native HTML5 media events) to your analytics. Three providers built in: a cookie-free `POST` to a custom URL, `window.gtag` for Google Analytics 4, or the browser console.
 
 ## Quickstart — beacon to your endpoint
 
@@ -41,16 +41,22 @@ Forward Playerstack event-bus events (and native HTML5 media events) to your ana
 
 `config.analytics`:
 
-| Field                | Type                       | Default                                                                         | Description                                                            |
-| -------------------- | -------------------------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `enabled`            | boolean                    | `false`                                                                         | Plugin is a no-op unless `true`                                        |
-| `provider`           | `"beacon" \| "gtag"`       | `"beacon"` if endpoint set, else `"gtag"`                                       | Where to send events                                                   |
-| `endpoint`           | string?                    | none                                                                            | Required when `provider="beacon"`                                      |
-| `customProps`        | `Record<string, unknown>?` | `{}`                                                                            | Merged into every event payload                                        |
-| `forwardBusEvents`   | string[]?                  | `["thumb:click","cta:show","cta:click","cta:skip","cta:replay","chapter:jump"]` | Which event-bus events to forward; an `email` field is never forwarded |
-| `forwardMediaEvents` | string[]?                  | `["play","pause","ended"]`                                                      | Which native `<media-player>` events to forward                        |
-| `watchTime`          | boolean?                   | `false`                                                                         | Send `watch_progress` (see below)                                      |
-| `watchTimeInterval`  | number?                    | off                                                                             | Also send it every N seconds (minimum 5)                               |
+| Field                | Type                              | Default                                                                         | Description                                                                    |
+| -------------------- | --------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `enabled`            | boolean                           | `false`                                                                         | Plugin is a no-op unless `true`                                                |
+| `provider`           | `"beacon" \| "gtag" \| "console"` | `"beacon"` if endpoint set, else `"gtag"`                                       | Where to send events; `"console"` only logs them                               |
+| `endpoint`           | string?                           | none                                                                            | Required when `provider="beacon"`                                              |
+| `debug`              | boolean?                          | `false`                                                                         | Also log every event to the console, with any provider                         |
+| `customProps`        | `Record<string, unknown>?`        | `{}`                                                                            | Merged into every event payload                                                |
+| `forwardBusEvents`   | string[]?                         | `["thumb:click","cta:show","cta:click","cta:skip","cta:replay","chapter:jump"]` | Which event-bus events to forward; an `email` field is never forwarded         |
+| `forwardMediaEvents` | string[]?                         | `["play","pause","ended"]`                                                      | Which events of the media element (`<video>`, `<youtube-video>`, …) to forward |
+| `quartiles`          | `boolean \| number[]`?            | `true` (`[25,50,75,100]`)                                                       | Send `progress` at these percent marks (see below); `false` turns it off       |
+| `watchTime`          | boolean?                          | `false`                                                                         | Send `watch_progress` (see below)                                              |
+| `watchTimeInterval`  | number?                           | off                                                                             | Also send it every N seconds (minimum 5)                                       |
+
+## Progress marks (`progress`)
+
+On by default. When playback first reaches a mark, the plugin sends `progress` with `{ "percent": 25 }` (then 50, 75, 100). The position is what counts, not the time watched: seeking straight to 80% sends 25, 50 and 75 at once. Each mark is sent once until a new source loads. Set `"quartiles": false` to turn it off, or pass your own list, for example `[10, 90]`. To measure what was really watched, use `watchTime`.
 
 ## Beacon payload shape
 

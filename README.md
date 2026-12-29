@@ -2,7 +2,6 @@
 
 [![CI](https://github.com/jurczykpawel/playerstack/actions/workflows/ci.yml/badge.svg)](https://github.com/jurczykpawel/playerstack/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://www.apache.org/licenses/LICENSE-2.0)
-[![Tests](https://img.shields.io/badge/tests-237%20unit%20%2B%204%20e2e-brightgreen.svg)](#testing)
 
 Embeddable video player for any HTML page. One script tag. YouTube, Vimeo, Wistia, Twitch, Bunny Stream, MP4, HLS. Brand it, add CTAs, gate emails — all via plugins. **Apache-2.0.**
 
@@ -23,7 +22,7 @@ Embeddable video player for any HTML page. One script tag. YouTube, Vimeo, Wisti
 </player-stack>
 ```
 
-The script is hosted by the documentation site; `/playerstack.min.js` is the latest release (cached for 5 minutes), and [versioned URLs with SRI](https://playerstack.techskills.academy/docs/versions) pin one release. To self-host it, copy `playerstack.min.js`, `playerstack-youtube.js`, `playerstack-hls.js`, `playerstack-vimeo.js`, `playerstack-wistia.js`, `playerstack-twitch.js`, all 14 `playerstack-plugin-*.js` files and each file's `*.LEGAL.txt` notice from the same release into one directory on your domain. For a local build, run `bun install --frozen-lockfile` and `bun run --filter playerstack build`; all files are in `packages/embed/dist/`. `bash scripts/copy-standalone.sh <target-dir>` copies and checks this complete set.
+The script is hosted by the documentation site; `/playerstack.min.js` is the latest release (cached for 5 minutes), and [versioned URLs with SRI](https://playerstack.techskills.academy/docs/versions) pin one release. To self-host it, copy `playerstack.min.js`, `playerstack-youtube.js`, `playerstack-hls.js`, `playerstack-vimeo.js`, `playerstack-wistia.js`, `playerstack-twitch.js`, all 14 `playerstack-plugin-*.js` files, the feature files `playerstack-email-gate-hardened.js`, `playerstack-email-gate-fields.js`, `playerstack-cta-end-timed.js`, and each file's `*.LEGAL.txt` notice from the same release into one directory on your domain. For a local build, run `bun install --frozen-lockfile` and `bun run --filter playerstack build`; all files are in `packages/embed/dist/`. `bash scripts/copy-standalone.sh <target-dir>` copies and checks this complete set.
 
 That's it. The custom element registers itself, parses the URL, mounts the right Mux media element underneath (`<video>` for MP4/WebM, `<youtube-video>`, `<vimeo-video>`, `<wistia-video>`, `<twitch-video>`, or `<hls-video>`) inside `<media-controller>`, and applies the plugins from `data-config`.
 
@@ -63,11 +62,11 @@ Presto Player has the marketing layer — only for WordPress.
 
 **Performance & UX**
 
-| Plugin                                | What it does                                                    |
-| ------------------------------------- | --------------------------------------------------------------- |
-| `@playerstack/plugin-sources`         | Auto-detects YouTube/Vimeo/MP4/HLS/WebM/DASH from one `src` URL |
-| `@playerstack/plugin-controls-policy` | Theme color, show/hide controls via whitelist                   |
-| `@playerstack/plugin-sticky`          | Pin to viewport corner when scrolled past during playback       |
+| Plugin                                | What it does                                                              |
+| ------------------------------------- | ------------------------------------------------------------------------- |
+| `@playerstack/plugin-sources`         | Detects YouTube/Vimeo/Wistia/Twitch/Bunny/MP4/HLS/WebM from one `src` URL |
+| `@playerstack/plugin-controls-policy` | Theme color, show/hide controls via whitelist                             |
+| `@playerstack/plugin-sticky`          | Pin to viewport corner when scrolled past during playback                 |
 
 **Branding**
 
@@ -120,6 +119,8 @@ scripts/
 ```ts
 import { Playerstack } from "@playerstack/core";
 import type { PlayerstackPlugin } from "@playerstack/core";
+import { sourcesPlugin } from "@playerstack/plugin-sources";
+import { ctaEndPlugin } from "@playerstack/plugin-cta-end"; // emits cta:click
 
 const myPlugin: PlayerstackPlugin = {
   name: "track-impression",
@@ -128,10 +129,10 @@ const myPlugin: PlayerstackPlugin = {
   },
 };
 
-Playerstack.use(myPlugin).define();
+Playerstack.use(sourcesPlugin).use(ctaEndPlugin).use(myPlugin).define();
 ```
 
-`init(ctx)` receives an event bus, the underlying media-player, the container element, and the resolved config. `destroy(ctx)` cleans up. See `packages/core/src/plugins.ts` for the full contract.
+`init(ctx)` receives an event bus, the media element, the container element, and the resolved config. `destroy(ctx)` cleans up. See `packages/core/src/plugins.ts` for the full contract.
 
 ## Custom config sources
 
@@ -177,18 +178,18 @@ Playerstack is designed to embed on third-party pages. Config-driven inputs (HTM
 
 ## Bundle size
 
-The standalone `playerstack.min.js`, built from this repository and measured on 2026-11-26, is 165,622 bytes raw (161.7 KiB), 41,750 bytes with gzip (40.8 KiB), and 35,028 bytes with Brotli (34.2 KiB). A page with only MP4 players and no plugin configuration downloads only this script. The previous build with all plugin code in the script was 48.3 KiB gzip.
+The standalone `playerstack.min.js`, built from this repository and measured on 2026-12-30, is 169,632 bytes raw (165.7 KiB), 43,438 bytes with gzip (42.4 KiB), and 36,273 bytes with Brotli (35.4 KiB). A page with only MP4 players and no plugin configuration downloads only this script.
 
 | Page configuration                                   | gzip (KiB) | Brotli (KiB) |
 | ---------------------------------------------------- | ---------: | -----------: |
-| MP4, no plugin configuration                         |       40.8 |         34.2 |
-| MP4, CTA and branded thumbnail                       |       45.2 |         38.0 |
-| MP4, controls, CTA, branded thumbnail and custom CSS |       47.6 |         40.1 |
-| YouTube, no plugin configuration                     |       45.1 |         38.0 |
-| HLS, no plugin configuration                         |      203.6 |        168.0 |
-| Vimeo, no plugin configuration                       |       56.2 |         47.9 |
+| MP4, no plugin configuration                         |       42.4 |         35.4 |
+| MP4, CTA and branded thumbnail                       |       47.0 |         39.3 |
+| MP4, controls, CTA, branded thumbnail and custom CSS |       50.3 |         42.2 |
+| YouTube, no plugin configuration                     |       46.8 |         39.3 |
+| HLS, no plugin configuration                         |      205.5 |        169.4 |
+| Vimeo, no plugin configuration                       |       57.9 |         49.3 |
 
-The main script includes media-chrome controls and keyboard help, the sources plugin, and registrations for 14 conditional plugins. Each conditional plugin downloads only when its configuration enables it. Providers also load on first use. Files are fetched from the directory of the main script, with content versions in the query string. Keep all 20 standalone JS files and their 20 adjacent `*.LEGAL.txt` notices together when self-hosting; `bash scripts/copy-standalone.sh <target-dir>` checks and copies the complete release.
+The main script includes media-chrome controls and keyboard help, the sources plugin, and registrations for 14 conditional plugins. Each conditional plugin downloads only when its configuration enables it. Providers also load on first use. Files are fetched from the directory of the main script, with content versions in the query string. Keep all 23 standalone JS files and their 23 adjacent `*.LEGAL.txt` notices together when self-hosting; `bash scripts/copy-standalone.sh <target-dir>` checks and copies the complete release.
 
 Measurements sum each downloaded JS file compressed separately with Bun 1.4.3 zlib, gzip level 9 and Brotli quality 11 (`bun scripts/measure-bundle.ts`). One KiB is 1,024 bytes; maps, notices, HTTP headers and media are excluded. Node's zlib produces slightly different gzip bytes. ESM/CJS builds retain their existing eager plugin imports; the scoped `@playerstack/*` packages are not published to npm yet. Use the hosted script, self-host a build, or build a custom bundle from this repository.
 

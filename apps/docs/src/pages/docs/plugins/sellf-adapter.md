@@ -69,7 +69,7 @@ The Sellf endpoint must return a JSON object that conforms to `PlayerstackConfig
 
 ## Inline overrides
 
-Inline attributes always win on merge. Useful for per-page CTAs without changing Sellf:
+Only the `src`, `poster` and `title` attributes override the response. Other settings, including CTAs, come from the endpoint; `data-config` is not read by this provider.
 
 ```html
 <player-stack
@@ -78,7 +78,18 @@ Inline attributes always win on merge. Useful for per-page CTAs without changing
 ></player-stack>
 ```
 
-This loads everything from Sellf, but `title` is taken from the attribute.
+This loads everything from Sellf, but `title` is taken from the attribute. Without `data-sellf-product` the provider uses just these three attributes.
+
+## Raw CSS from the response
+
+`customCss.trustedCss` from the response is dropped unless you pass `allowTrustedCss: true`, which also sets `acknowledgeTrusted`. Use it only if you trust the Sellf server to send raw CSS. The response still needs `customCss.enabled: true`, and the page must still allow raw CSS (see [custom-css](/docs/plugins/custom-css)).
+
+```ts
+createSellfConfigProvider({
+  baseUrl: "https://sellf.app",
+  allowTrustedCss: true,
+});
+```
 
 ## Trusted origins
 
@@ -91,7 +102,7 @@ createSellfConfigProvider({
 });
 ```
 
-Each entry must be a full HTTP(S) origin with an optional trailing slash, without a path, query, fragment, credentials, or wildcard. Origins are normalized using `new URL(value).origin`, including hostname case and default ports. Scheme and non-default port must match exactly. HTTP is accepted only when explicitly listed, for local development or an intentionally HTTP integration; prefer HTTPS in production. `baseUrl` does not implicitly trust an origin.
+Each entry must be a full HTTP(S) origin with an optional trailing slash, without a path, query, fragment, credentials, or wildcard. Origins are normalized using `new URL(value).origin`, including hostname case and default ports. Scheme and non-default port must match exactly. HTTP is accepted only when explicitly listed, for local development or an intentionally HTTP integration; prefer HTTPS in production. The email gate is stricter: its `webhookUrl` and `challengeUrl` must be `https:`, or `http:` on `localhost`, `127.0.0.1` or `[::1]`; with any other `http:` address the form is not shown, even when the origin is listed. `baseUrl` does not implicitly trust an origin.
 
 Remote endpoints must be absolute HTTP(S) URLs without credentials, with an origin in that list. Accepted endpoints are stored as normalized absolute URLs, retaining their paths and queries. Other endpoints are omitted. An absent or empty list keeps the default behavior. Integrator `endpoints` always override remote endpoints, including those from a listed origin. Media/image URLs, CTA and watermark links, privacy/consent links, and preview settings retain their existing normalization rules.
 

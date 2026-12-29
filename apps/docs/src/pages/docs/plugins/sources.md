@@ -1,14 +1,14 @@
 ---
 layout: ../../../layouts/Docs.astro
 title: sources — Playerstack
-description: Auto-detect YouTube, Vimeo, MP4, HLS, WebM, DASH from a single src URL.
+description: Auto-detect YouTube, Vimeo, Wistia, Twitch, Bunny, MP4, HLS and WebM from a single src URL.
 ---
 
 # sources
 
 > Package: `@playerstack/plugin-sources` ([source](https://github.com/jurczykpawel/playerstack/tree/main/packages/plugin-sources)), not published to npm yet
 
-Auto-detects the source type from a single `src` URL, validates it, and lets the core element pick the right inner media element (native `<video>` for MP4/WebM, `<youtube-video>`, `<vimeo-video>`, or `<hls-video>`). Paste any URL — it just works.
+Auto-detects the source type from a single `src` URL, validates it, and lets the core element pick the right inner media element (native `<video>` for MP4/WebM, `<youtube-video>`, `<vimeo-video>`, `<wistia-video>`, `<twitch-video>`, or `<hls-video>`). Paste one of the URLs listed below; other pages (for example a watch page of another video site) are rejected.
 
 ## Quickstart
 
@@ -22,18 +22,34 @@ Auto-detects the source type from a single `src` URL, validates it, and lets the
 
 ## Supported formats
 
-| Format  | URL patterns                                                                                                                 |
-| ------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| YouTube | `youtu.be/ID`, `youtube.com/watch?v=ID`, `/embed/ID`, `/shorts/ID`, `/v/ID`, `m.youtube.com/...`, `youtube-nocookie.com/...` |
-| Vimeo   | `vimeo.com/ID`, `vimeo.com/ID/HASH` (private), `player.vimeo.com/video/ID`                                                   |
-| MP4     | any `https://...*.mp4`                                                                                                       |
-| HLS     | any `https://...*.m3u8`                                                                                                      |
-| WebM    | any `https://...*.webm`                                                                                                      |
-| DASH    | any `https://...*.mpd`                                                                                                       |
+| Source  | URL patterns                                                                                                                                                      |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| YouTube | `youtu.be/ID`, `youtube.com/watch?v=ID`, `/embed/ID`, `/shorts/ID`, `/v/ID`; also on `m.youtube.com` and `youtube-nocookie.com`                                   |
+| Vimeo   | `vimeo.com/ID`, `vimeo.com/ID/HASH` (private), `player.vimeo.com/video/ID`                                                                                        |
+| Wistia  | `ACCOUNT.wistia.com/medias/ID`, `fast.wistia.com/embed/iframe/ID`, `fast.wistia.com/embed/medias/ID`, `wi.st/medias/ID`                                           |
+| Twitch  | `twitch.tv/videos/ID`, `twitch.tv/CHANNEL` (without a trailing slash)                                                                                             |
+| Bunny   | a `*.b-cdn.net` file: the HLS playlist (`.m3u8`) or MP4 URL                                                                                                       |
+| MP4     | any `http(s)://…/*.mp4`                                                                                                                                           |
+| HLS     | any `http(s)://…/*.m3u8`                                                                                                                                          |
+| WebM    | any `http(s)://…/*.webm`                                                                                                                                          |
+| DASH    | `*.mpd` is accepted, but goes to a native `<video>`: the player has no DASH engine, so it plays only where the browser itself does (Chromium does not say it can) |
 
 A file on your own site can be written relative to the page (`film.mp4`, `/video/film.mp4`, `../v.m3u8`, `//cdn.example.com/v.webm`); it resolves like any link, `<base href>` included, and needs a `.mp4`, `.m3u8`, `.webm` or `.mpd` extension.
 
-Extension matching is case-insensitive. Non-https schemes are rejected. Unknown formats produce a clear error at init time.
+Extension matching is case-insensitive. Both `http:` and `https:` are accepted (an `https:` page may block an `http:` video as mixed content); other schemes such as `data:` or `file:` are rejected. A rejected source logs an error and dispatches `playerstack:error` when the player starts.
+
+**Bunny Stream.** Use the "HLS playlist URL" (or an MP4 URL) from the video's page in the Bunny dashboard. The iframe embed (`iframe.mediadelivery.net/embed/…`) is rejected.
+
+**Twitch.** Twitch requires the domain of the embedding page. The current host name is sent automatically; if the player itself sits inside another site's frame, list the extra domains:
+
+```html
+<player-stack
+  src="https://www.twitch.tv/videos/123456789"
+  data-config='{ "twitch": { "parent": ["example.com"] } }'
+></player-stack>
+```
+
+Twitch clips (`clips.twitch.tv/…`, `twitch.tv/CHANNEL/clip/…`) and `player.twitch.tv/?channel=…` are not supported: they do not play.
 
 ## Config
 

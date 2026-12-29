@@ -30,11 +30,11 @@ Every Playerstack feature beyond "play a video" is a plugin. There are 17 first-
 
 ## Performance & UX
 
-| Plugin                                           | What it does                                         |
-| ------------------------------------------------ | ---------------------------------------------------- |
-| [sources](/docs/plugins/sources)                 | Auto-detects YT/Vimeo/MP4/HLS/WebM/DASH from one URL |
-| [controls-policy](/docs/plugins/controls-policy) | Theme color, show/hide controls                      |
-| [sticky](/docs/plugins/sticky)                   | Pin to viewport corner when scrolled past            |
+| Plugin                                           | What it does                                              |
+| ------------------------------------------------ | --------------------------------------------------------- |
+| [sources](/docs/plugins/sources)                 | Detects YT/Vimeo/Wistia/Twitch/Bunny/MP4/HLS from one URL |
+| [controls-policy](/docs/plugins/controls-policy) | Theme color, show/hide controls                           |
+| [sticky](/docs/plugins/sticky)                   | Pin to viewport corner when scrolled past                 |
 
 ## Branding
 
@@ -57,7 +57,7 @@ Each plugin is an object with `name`, `init(ctx)`, and an optional `destroy(ctx)
 When `<player-stack>` connects to the DOM:
 
 1. The current `ConfigProvider` loads config from the element (default: inline attributes + `data-config`)
-2. `<media-player>` is mounted with the config
+2. The media element is mounted inside `<media-controller>` with the config
 3. `init(ctx)` runs on each registered plugin **in registration order**
 4. `init` is awaited — async plugins block later plugins (rare, but supported)
 

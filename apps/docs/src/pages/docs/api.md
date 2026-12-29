@@ -21,7 +21,7 @@ Playerstack.use(somePlugin).use(anotherPlugin).define();
 | Method        | Returns                        | Description                                          |
 | ------------- | ------------------------------ | ---------------------------------------------------- |
 | `use(plugin)` | `Playerstack` (chainable)      | Register a plugin. Throws on duplicate `name`        |
-| `plugins()`   | `readonly PlayerstackPlugin[]` | Snapshot of registered plugins (read-only)           |
+| `plugins()`   | `readonly PlayerstackPlugin[]` | Registered plugins; the live list, do not modify it  |
 | `define()`    | `void`                         | Register `<player-stack>` custom element. Idempotent |
 
 ## PlayerstackPlugin
@@ -37,7 +37,7 @@ interface PlayerstackPlugin {
 ```
 
 - `name` is unique within a Playerstack instance — duplicates throw
-- `init` runs after the config has loaded and `<media-player>` is mounted, in registration order
+- `init` runs after the config has loaded and the media element is mounted, in registration order
 - `init` is awaited — async plugins block later plugins (rare, but supported)
 - `destroy` runs on element disconnect, in **reverse** registration order
 - Errors in `destroy` are caught and logged — every plugin gets cleaned up even if one throws
@@ -50,7 +50,7 @@ What `init` and `destroy` receive:
 interface PlayerstackContext {
   events: EventBus; // typed pub/sub
   container: HTMLElement; // the <player-stack> itself
-  mediaPlayer: HTMLElement; // the inner <media-player>
+  mediaPlayer: HTMLElement; // the media element: <video>, <youtube-video>, <hls-video>, …
   config: PlayerstackConfig;
 }
 ```
@@ -121,6 +121,7 @@ interface PlayerstackConfig {
   poster?: string;
   title?: string;
   preload?: "none" | "metadata" | "auto";
+  crossorigin?: "anonymous" | "use-credentials"; // CORS mode of the media element, unset by default
   lang?: string; // language of the control labels
   labels?: Record<string, string>; // labels for `lang`
   hls?: Record<string, unknown>; // hls.js options, see the sources plugin
@@ -138,6 +139,10 @@ Plugin-specific slices live alongside the core fields:
 - `ctaEnd` — for `cta-end`
 
 See each plugin's docs for its slice schema.
+
+## Errors
+
+`<player-stack>` dispatches a bubbling `playerstack:error` event. `detail.reason` is `"provider-load"` (the YouTube, HLS, Vimeo, Wistia or Twitch file did not load; `tag` and `error`), `"plugin-load"` (a plugin file of the hosted script did not load; `plugin` and `error`) or `"plugin-init"` (a plugin's `init()` threw; `plugin` and `error`).
 
 ## Control labels
 
@@ -202,6 +207,7 @@ import { createPluginRegistry } from "@playerstack/core";
 const reg = createPluginRegistry();
 reg.register(plugin);
 await reg.init(ctx);
+reg.list(); // the registered plugins, in order
 // ...
 reg.destroy();
 ```

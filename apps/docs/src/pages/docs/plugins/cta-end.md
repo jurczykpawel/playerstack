@@ -81,6 +81,7 @@ The standalone script downloads `playerstack-cta-end-timed.js` only when `at`, `
 | `button.url`   | string                      | Destination URL                                                            |
 | `button.utm`   | string?                     | Query string appended to URL (e.g. `utm_source=...`)                       |
 | `showReplay`   | boolean?                    | Render a "Replay" button that re-plays the video and dismisses the overlay |
+| `replayLabel`  | string?                     | Replay button text (default `"Replay"`)                                    |
 | `at`           | "start" \| "end" \| number? | When to show the card (see above); a number is seconds. Default `"end"`    |
 | `atPercent`    | number?                     | Show at this percent (0-100) of the duration; ignored when `at` is set     |
 | `frequency`    | "playback" \| "session"?    | How often the card may appear                                              |
@@ -98,7 +99,8 @@ The standalone script downloads `playerstack-cta-end-timed.js` only when `at`, `
 [analytics](/docs/plugins/analytics) forwards all four by default. To count plain end cards too, set `at: "end"`.
 
 ```ts
-ctx.events.on("cta:click", ({ label, url }) => {
+ctx.events.on("cta:click", (payload) => {
+  const { label, url } = payload as { label: string; url: string };
   navigator.sendBeacon(
     "/api/track",
     JSON.stringify({

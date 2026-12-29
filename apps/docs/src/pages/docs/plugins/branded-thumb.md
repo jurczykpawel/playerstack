@@ -25,23 +25,27 @@ Renders a custom poster overlay with an accessible play button. Optional `clickT
 
 `config.brandedThumb`:
 
-| Field             | Type                             | Default    | Description                                                 |
-| ----------------- | -------------------------------- | ---------- | ----------------------------------------------------------- |
-| `enabled`         | boolean                          | `false`    | Plugin is a no-op unless `true`                             |
-| `playButtonStyle` | `"minimal" \| "box" \| "circle"` | `"circle"` | Visual style of the play button (CSS hook via `data-style`) |
-| `clickToLoad`     | boolean                          | `false`    | Defer iframe load until click (LCP + GDPR)                  |
+| Field             | Type                             | Default        | Description                                                                                 |
+| ----------------- | -------------------------------- | -------------- | ------------------------------------------------------------------------------------------- |
+| `enabled`         | boolean                          | `false`        | Plugin is a no-op unless `true`                                                             |
+| `playButtonStyle` | `"minimal" \| "box" \| "circle"` | `"circle"`     | Visual style of the play button (CSS hook via `data-style`)                                 |
+| `clickToLoad`     | boolean                          | `false`        | Defer iframe load until click (LCP + GDPR)                                                  |
+| `transparent`     | boolean                          | `false`        | No poster image, only a light dim: what is underneath (for example a preview) stays visible |
+| `unmuteOnPlay`    | boolean                          | `false`        | Unmute on click                                                                             |
+| `restartOnPlay`   | boolean                          | `false`        | Start from 0:00 on click                                                                    |
+| `playLabel`       | string                           | `"Play video"` | Accessible name of the play button                                                          |
 
 ## Why clickToLoad
 
 YouTube and Vimeo iframes fetch tracking cookies as soon as they load — even before the user plays anything. With `clickToLoad: true`:
 
-- **No third-party cookies** until the user clicks. You don't need a GDPR consent prompt for the embed itself.
+- **The video provider is not contacted** until the user clicks, so its iframe sets no cookies before that. Whether your page needs a consent prompt depends on everything else it loads and on your legal assessment.
 - **Better Largest Contentful Paint** — about 200 KB of YouTube/Vimeo JS is deferred.
 - **Cleaner privacy story** — perfect for compliance-focused brands.
 
 **The poster is a request too.** `clickToLoad` holds back the video provider, not the `poster` image: the browser fetches the poster when the thumbnail comes into view (it uses `loading="lazy"`). A poster from `i.ytimg.com` (YouTube's thumbnail CDN) therefore sends the visitor's IP address and your site's address (`Referer`, by default the origin) to Google before any click. For full privacy, serve your own poster from your domain or CDN (for example a frame exported from the video), and give it the same aspect ratio as the player.
 
-The trade-off: the user has to click twice (once to load, once to play). For most use cases that's acceptable.
+One click both loads the video and starts it (if the browser refuses to start it, the viewer presses play).
 
 ## How it works
 
