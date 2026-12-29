@@ -111,6 +111,8 @@ packages/
 apps/
   playground/                 local Vite dev demo (Playwright e2e target)
   docs/                       Astro site (playerstack.techskills.academy)
+scripts/
+  merge-home.ts               adds the separately built home page (`/`, `/pl`) to the docs build
 ```
 
 ## Custom plugins
@@ -151,6 +153,9 @@ bun run test                                  # all packages
 bun run --filter playerstack build            # standalone UMD bundle
 ```
 
+`bash scripts/build-docs.sh` builds the whole site: player script, documentation, then the published home
+page (needs network access).
+
 ## Engine
 
 Built on the Mux media ecosystem (all MIT, all wrapped, never forked):
@@ -172,16 +177,16 @@ Playerstack is designed to embed on third-party pages. Config-driven inputs (HTM
 
 ## Bundle size
 
-The standalone `playerstack.min.js`, built from this repository and measured on 2026-10-20, is 165,200 bytes raw (161.3 KiB), 41,579 bytes with gzip (40.6 KiB), and 35,022 bytes with Brotli (34.2 KiB). A page with only MP4 players and no plugin configuration downloads only this script. The previous build with all plugin code in the script was 48.3 KiB gzip.
+The standalone `playerstack.min.js`, built from this repository and measured on 2026-11-26, is 165,622 bytes raw (161.7 KiB), 41,750 bytes with gzip (40.8 KiB), and 35,028 bytes with Brotli (34.2 KiB). A page with only MP4 players and no plugin configuration downloads only this script. The previous build with all plugin code in the script was 48.3 KiB gzip.
 
 | Page configuration                                   | gzip (KiB) | Brotli (KiB) |
 | ---------------------------------------------------- | ---------: | -----------: |
-| MP4, no plugin configuration                         |       40.6 |         34.2 |
-| MP4, CTA and branded thumbnail                       |       43.7 |         36.8 |
-| MP4, controls, CTA, branded thumbnail and custom CSS |       46.1 |         38.9 |
-| YouTube, no plugin configuration                     |       44.9 |         38.0 |
-| HLS, no plugin configuration                         |      203.5 |        168.0 |
-| Vimeo, no plugin configuration                       |       56.0 |         47.9 |
+| MP4, no plugin configuration                         |       40.8 |         34.2 |
+| MP4, CTA and branded thumbnail                       |       45.2 |         38.0 |
+| MP4, controls, CTA, branded thumbnail and custom CSS |       47.6 |         40.1 |
+| YouTube, no plugin configuration                     |       45.1 |         38.0 |
+| HLS, no plugin configuration                         |      203.6 |        168.0 |
+| Vimeo, no plugin configuration                       |       56.2 |         47.9 |
 
 The main script includes media-chrome controls and keyboard help, the sources plugin, and registrations for 14 conditional plugins. Each conditional plugin downloads only when its configuration enables it. Providers also load on first use. Files are fetched from the directory of the main script, with content versions in the query string. Keep all 20 standalone JS files and their 20 adjacent `*.LEGAL.txt` notices together when self-hosting; `bash scripts/copy-standalone.sh <target-dir>` checks and copies the complete release.
 

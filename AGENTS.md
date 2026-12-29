@@ -52,10 +52,18 @@ packages/
   embed/       playerstack (UMD bundle)
 apps/
   playground/  local dev demo (vite or bun --hot)
-  docs/        Astro docs (post-MVP, Day 11-12)
+  docs/        Astro docs and playground (Astro 6); its dist is what CI publishes
 tests/
   e2e/         Playwright (Day 14)
 ```
+
+## Home page
+
+`/` and `/pl` are not built here. CI runs `bun scripts/merge-home.ts` after the docs build: it downloads the
+published archive of the home page and adds it to `apps/docs/dist`, together with its `llms.txt`,
+`robots.txt`, headers and sitemap entries. It accepts only the paths the home page owns and fails without
+`index.html` or `pl.html`; pass a file or a URL to try another archive. After a new home page is published,
+run the CI workflow on `main` (`workflow_dispatch`) to deploy it.
 
 ## Sellf integration (post-MVP, Day 13)
 
@@ -71,7 +79,7 @@ tests/
 
 - Don't add abstractions or features beyond MVP scope without a design doc update.
 - Don't pull in React/Vue/Svelte into `@playerstack/core` or `packages/embed`. Embed must be framework-free.
-- `.github/workflows/ci.yml` deploys Cloudflare Pages project `playerstack` after every push to `main`, publishing both docs and the hosted `playerstack.min.js`. The deploy job publishes only the current tip of `main`: re-running an older run deploys nothing, so roll back with a revert commit (or in the Cloudflare dashboard). If the tip's run fails, nothing is deployed until it passes. Manual deployment is exceptional and must include `--commit-hash`. Releases are tagged manually until v1.0.
+- `.github/workflows/ci.yml` deploys Cloudflare Pages project `playerstack` after every push to `main`, publishing the home page, docs and the hosted `playerstack.min.js`. The deploy job publishes only the current tip of `main`: re-running an older run deploys nothing, so roll back with a revert commit (or in the Cloudflare dashboard). If the tip's run fails, nothing is deployed until it passes. Manual deployment is exceptional and must include `--commit-hash`. Releases are tagged manually until v1.0.
 
 ## Playback preferences
 
