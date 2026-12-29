@@ -28,6 +28,32 @@
         white-space: pre-wrap;
       }
     </style>
+    <!-- Load Playerstack and register the plugin before the first <player-stack> in the page -->
+    <script src="https://playerstack.techskills.academy/playerstack.min.js"></script>
+    <script>
+      const append = (msg) => {
+        document.getElementById("log").textContent +=
+          "\n" + new Date().toLocaleTimeString() + "  " + msg;
+      };
+
+      const analyticsPlugin = {
+        name: "demo-analytics",
+        init(ctx) {
+          ctx.events.on("thumb:click", () => {
+            append("→ thumb:click  (player loaded)");
+            // In production: navigator.sendBeacon("/api/track", JSON.stringify({...}));
+          });
+          ctx.events.on("cta:click", ({ label, url }) => {
+            append(`→ cta:click   label="${label}"  url=${url}`);
+          });
+          ctx.events.on("cta:replay", () => {
+            append("→ cta:replay  (user wants to watch again)");
+          });
+        },
+      };
+
+      window.Playerstack.Playerstack.use(analyticsPlugin);
+    </script>
   </head>
   <body>
     <h1>Analytics tracking via custom plugin</h1>
@@ -53,48 +79,10 @@
       ></player-stack>
     </div>
 
-    <div id="log">Waiting for events…</div>
+    <div id="log">Plugin registered. Click the player.</div>
     <p>
       Sample video: <a href="https://durian.blender.org/">Sintel Trailer</a>, &copy; Blender
       Foundation, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.
     </p>
-
-    <!-- Load Playerstack -->
-    <script src="https://playerstack.techskills.academy/playerstack.min.js"></script>
-
-    <!-- Custom analytics plugin -->
-    <script type="module">
-      // Wait for the bundle to be ready
-      await new Promise((r) => setTimeout(r, 0));
-      const { Playerstack } = window;
-      if (!Playerstack) {
-        document.getElementById("log").textContent = "Playerstack failed to load";
-        throw new Error("no Playerstack");
-      }
-
-      const log = document.getElementById("log");
-      const append = (msg) => {
-        log.textContent += "\n" + new Date().toLocaleTimeString() + "  " + msg;
-      };
-
-      const analyticsPlugin = {
-        name: "demo-analytics",
-        init(ctx) {
-          ctx.events.on("thumb:click", () => {
-            append("→ thumb:click  (player loaded)");
-            // In production: navigator.sendBeacon("/api/track", JSON.stringify({...}));
-          });
-          ctx.events.on("cta:click", ({ label, url }) => {
-            append(`→ cta:click   label="${label}"  url=${url}`);
-          });
-          ctx.events.on("cta:replay", () => {
-            append("→ cta:replay  (user wants to watch again)");
-          });
-        },
-      };
-
-      Playerstack.use(analyticsPlugin);
-      log.textContent = "Plugin registered. Click the player.";
-    </script>
   </body>
 </html>

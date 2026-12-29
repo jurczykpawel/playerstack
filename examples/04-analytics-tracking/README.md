@@ -27,10 +27,12 @@ const analyticsPlugin = {
   },
 };
 
-Playerstack.use(analyticsPlugin);
+window.Playerstack.Playerstack.use(analyticsPlugin);
 ```
 
-The plugin runs **after** the standalone bundle has registered the 15 bundled plugins, so the event bus already has emitters attached.
+Load the bundle without `defer` and register the plugin in the next `<script>`, both before the first `<player-stack>` in the page. A plugin registered after a player has started does not run for that player.
+
+The plugin is initialized after the 15 bundled plugins.
 
 ## Production version
 

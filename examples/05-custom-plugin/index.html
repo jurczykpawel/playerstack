@@ -38,53 +38,22 @@
         color: #fff;
       }
     </style>
-  </head>
-  <body>
-    <h1>Custom plugin: chapter markers</h1>
-    <p>
-      A plugin that reads chapter timestamps from config, renders a clickable list, and highlights
-      the current chapter as the video plays.
-    </p>
-
-    <div class="player">
-      <player-stack
-        id="my-player"
-        src="https://playerstack.techskills.academy/demo.mp4"
-        data-config='{
-          "chapters": {
-            "points": [
-              { "time": 0, "label": "Intro" },
-              { "time": 3, "label": "Forest scene" },
-              { "time": 6, "label": "Battle" },
-              { "time": 9, "label": "Resolution" }
-            ]
-          }
-        }'
-      ></player-stack>
-    </div>
-
-    <ul class="chapters" id="chapters"></ul>
-    <p>
-      Sample video: <a href="https://durian.blender.org/">Sintel Trailer</a>, &copy; Blender
-      Foundation, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.
-    </p>
-
+    <!-- Load Playerstack and register the plugin before the first <player-stack> in the page -->
     <script src="https://playerstack.techskills.academy/playerstack.min.js"></script>
-    <script type="module">
-      await new Promise((r) => setTimeout(r, 0));
-      const { Playerstack } = window;
-
+    <script>
       // ---------- our custom plugin ----------
       const states = new WeakMap();
 
-      const chaptersPlugin = {
-        name: "chapters",
+      // "chapters" is taken by the bundled plugin, so use our own name and config key.
+      const chapterListPlugin = {
+        name: "demo-chapter-list",
         init(ctx) {
-          const chapters = ctx.config.chapters;
+          const chapters = ctx.config.chapterList;
           if (!chapters?.points?.length) return;
 
-          const list = document.getElementById("chapters");
-          list.innerHTML = "";
+          const list = document.createElement("ul");
+          list.className = "chapters";
+          ctx.container.closest(".player").after(list);
 
           const items = chapters.points.map((point, i) => {
             const li = document.createElement("li");
@@ -112,11 +81,14 @@
           };
 
           ctx.mediaPlayer.addEventListener("timeupdate", onTimeUpdate);
-          states.set(ctx, { onTimeUpdate });
+          states.set(ctx, { list, onTimeUpdate });
         },
         destroy(ctx) {
           const state = states.get(ctx);
-          if (state) ctx.mediaPlayer.removeEventListener("timeupdate", state.onTimeUpdate);
+          if (state) {
+            ctx.mediaPlayer.removeEventListener("timeupdate", state.onTimeUpdate);
+            state.list.remove();
+          }
           states.delete(ctx);
         },
       };
@@ -127,7 +99,36 @@
         return `${m}:${s}`;
       }
 
-      Playerstack.use(chaptersPlugin);
+      window.Playerstack.Playerstack.use(chapterListPlugin);
     </script>
+  </head>
+  <body>
+    <h1>Custom plugin: chapter markers</h1>
+    <p>
+      A plugin that reads chapter timestamps from config, renders a clickable list, and highlights
+      the current chapter as the video plays.
+    </p>
+
+    <div class="player">
+      <player-stack
+        id="my-player"
+        src="https://playerstack.techskills.academy/demo.mp4"
+        data-config='{
+          "chapterList": {
+            "points": [
+              { "time": 0, "label": "Intro" },
+              { "time": 3, "label": "Forest scene" },
+              { "time": 6, "label": "Battle" },
+              { "time": 9, "label": "Resolution" }
+            ]
+          }
+        }'
+      ></player-stack>
+    </div>
+
+    <p>
+      Sample video: <a href="https://durian.blender.org/">Sintel Trailer</a>, &copy; Blender
+      Foundation, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.
+    </p>
   </body>
 </html>
