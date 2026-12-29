@@ -142,7 +142,8 @@ for (const path of ["/", "/pl"]) {
     await page
       .locator('[data-step="1"]')
       .evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
-    const play = player.locator(".playerstack-thumb-play");
+    // a player further down may be ready too: take the first one, the demo scrolled into view
+    const play = player.locator(".playerstack-thumb-play").first();
     await expect(play).toBeVisible();
     expect(asked).toEqual([]);
 
