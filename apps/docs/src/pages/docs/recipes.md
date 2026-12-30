@@ -13,11 +13,14 @@ Track CTA clicks to your analytics endpoint:
 ```ts
 import { Playerstack } from "@playerstack/core";
 import type { PlayerstackPlugin } from "@playerstack/core";
+import { sourcesPlugin } from "@playerstack/plugin-sources";
+import { ctaEndPlugin } from "@playerstack/plugin-cta-end";
 
-const analyticsPlugin: PlayerstackPlugin = {
-  name: "analytics",
+const ctaTrackingPlugin: PlayerstackPlugin = {
+  name: "cta-tracking",
   init(ctx) {
-    ctx.events.on("cta:click", ({ label, url }) => {
+    ctx.events.on("cta:click", (payload) => {
+      const { label, url } = payload as { label: string; url: string };
       navigator.sendBeacon(
         "/api/track",
         JSON.stringify({
@@ -31,10 +34,35 @@ const analyticsPlugin: PlayerstackPlugin = {
   },
 };
 
-Playerstack.use(analyticsPlugin).define();
+// cta-end renders the button and emits cta:click.
+Playerstack.use(sourcesPlugin)
+  .use(ctaEndPlugin)
+  .use(ctaTrackingPlugin)
+  .define();
 ```
 
 The plugin doesn't render anything — it only listens to the event bus. Other plugins emit events; you wire them to your backend.
+
+## Custom plugin with the hosted script
+
+The hosted script already has the bundled plugins; its registry is `window.Playerstack.Playerstack`. Load it without `defer` and register your plugin in the next `<script>`, both before the first `<player-stack>` in the page: a plugin registered after a player has started does not run for that player. Plugin names must be unique (`analytics`, `chapters` and the other bundled names are taken).
+
+```html
+<script src="https://playerstack.techskills.academy/playerstack.min.js"></script>
+<script>
+  window.Playerstack.Playerstack.use({
+    name: "my-tracking",
+    init(ctx) {
+      ctx.events.on("cta:click", ({ label, url }) => console.log(label, url));
+    },
+  });
+</script>
+
+<player-stack
+  src="https://example.com/lesson.mp4"
+  data-config='{"ctaEnd":{"enabled":true,"button":{"label":"Buy","url":"https://example.com"}}}'
+></player-stack>
+```
 
 ## Per-element state with WeakMap
 
@@ -120,6 +148,8 @@ document.body.appendChild(fresh);
 Listen to events on the underlying media element (`<video>`, `<youtube-video>`, `<vimeo-video>`, or `<hls-video>`) directly:
 
 ```ts
+const states = new WeakMap<PlayerstackContext, { handler: () => void }>();
+
 const myPlugin: PlayerstackPlugin = {
   name: "tracker",
   init(ctx) {

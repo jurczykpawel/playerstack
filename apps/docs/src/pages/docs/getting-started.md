@@ -27,7 +27,7 @@ One script tag, 15 of the 17 first-party plugins included. `focus-mode` and `sel
 </html>
 ```
 
-The `<player-stack>` custom element registers itself, the `sources` plugin validates the URL, and the core element picks the right inner media element (native `<video>` for MP4/WebM, `<youtube-video>`, `<vimeo-video>`, or `<hls-video>`) and mounts a default `<media-controller>` UI. You can configure plugins via `data-config` JSON or shorthand attributes.
+The `<player-stack>` custom element registers itself, the `sources` plugin validates the URL, and the core element picks the right inner media element (native `<video>` for MP4/WebM, `<youtube-video>`, `<vimeo-video>`, `<wistia-video>`, `<twitch-video>`, or `<hls-video>`) and mounts a default `<media-controller>` UI. You can configure plugins via `data-config` JSON or shorthand attributes.
 
 The bundle above is served free from this site's Cloudflare Pages CDN and always points at the newest release. To pin one release with Subresource Integrity, use a versioned URL from [Versions and caching](/docs/versions).
 
@@ -130,7 +130,7 @@ Two equivalent ways:
 </player-stack>
 ```
 
-When both are present, `data-config` wins when the player starts. Changing a `src`, `poster`, `title` or `preload` attribute later, while the player is still starting or afterwards, overrides the JSON value: the attribute change is the newer instruction. Removing the `src` attribute keeps the current source. Use shorthand for simple cases, JSON for plugin-specific options like `controls`, `preview`, `brandedThumb`, `ctaEnd`.
+When both are present, `data-config` wins when the player starts. Changing a `src`, `poster`, `title` or `preload` attribute later, while the player is still starting or afterwards, overrides the JSON value: the attribute change is the newer instruction. Removing the `src` attribute while the player is still starting keeps the configured source; after it has started, removing `src` removes it from the media element and the video is unloaded. Use shorthand for simple cases, JSON for plugin-specific options like `controls`, `preview`, `brandedThumb`, `ctaEnd`.
 
 ## Next steps
 

@@ -175,15 +175,20 @@ import { demoCredit } from "../content/landing";
     function buildConfig(state: ReturnType<typeof readForm>) {
       const cfg: Record<string, unknown> = { ...activePresetExtra };
       if (state.accent) cfg.controls = { ...((cfg.controls as Record<string, unknown>) ?? {}), accent: state.accent };
-      if (state.clickToLoad) cfg.brandedThumb = { enabled: true, clickToLoad: true, ...((cfg.brandedThumb as Record<string, unknown>) ?? {}) };
+      // The form fields win over the preset.
+      const thumb = cfg.brandedThumb as Record<string, unknown> | undefined;
+      if (state.clickToLoad) cfg.brandedThumb = { enabled: true, ...thumb, clickToLoad: true };
+      else if (thumb) cfg.brandedThumb = { ...thumb, clickToLoad: false };
       const cta: Record<string, unknown> = {};
       if (state.ctaTitle) cta.title = state.ctaTitle;
       if (state.btnLabel && state.btnUrl) cta.button = { label: state.btnLabel, url: state.btnUrl };
-      if (Object.keys(cta).length > 0) cfg.ctaEnd = { enabled: true, ...cta, ...((cfg.ctaEnd as Record<string, unknown>) ?? {}) };
+      if (Object.keys(cta).length > 0) cfg.ctaEnd = { enabled: true, ...((cfg.ctaEnd as Record<string, unknown>) ?? {}), ...cta };
       return cfg;
     }
 
-    function escapeAttr(s: string) { return s.replace(/"/g, "&quot;"); }
+    function escapeAttr(s: string, quote: '"' | "'" = '"') {
+      return s.replace(/&/g, "&amp;").replaceAll(quote, quote === '"' ? "&quot;" : "&#39;");
+    }
 
     function render() {
       const state = readForm();
@@ -207,7 +212,7 @@ import { demoCredit } from "../content/landing";
           `src="${escapeAttr(state.src)}"`,
           state.title ? `title="${escapeAttr(state.title)}"` : "",
           state.poster ? `poster="${escapeAttr(state.poster)}"` : "",
-          cfgJson !== "{}" ? `data-config='${cfgJson}'` : "",
+          cfgJson !== "{}" ? `data-config='${escapeAttr(cfgJson, "'")}'` : "",
         ].filter(Boolean).join("\n  ");
 
         const consent = (cfg.customCss as { trustedCss?: string } | undefined)?.trustedCss ? " data-allow-trusted-css" : "";
@@ -215,16 +220,10 @@ import { demoCredit } from "../content/landing";
       }
     }
 
+    // Editing a field keeps the preset's other settings; picking another preset replaces them.
     document.querySelectorAll<HTMLInputElement>("#cfg-form input").forEach((input) => {
-      const onUserEdit = () => {
-        // user is hand-tweaking — drop preset's deep config so the form fields stay authoritative
-        activePresetExtra = {};
-        document.querySelectorAll("#presets button.active").forEach((b) => b.classList.remove("active"));
-        renderTip(null);
-        render();
-      };
-      input.addEventListener("input", onUserEdit);
-      input.addEventListener("change", onUserEdit);
+      input.addEventListener("input", render);
+      input.addEventListener("change", render);
     });
 
     document.getElementById("copy-btn")?.addEventListener("click", () => {
@@ -361,7 +360,7 @@ import { demoCredit } from "../content/landing";
         tipSteps: [
           "Hit the play button — video starts immediately (no plugins in the way).",
           "Notice the standard control bar from media-chrome: play / volume / time / fullscreen.",
-          "The blue accent (#008aff) is set via controls.accent → mapped to --media-primary-color and --media-brand on <media-controller>.",
+          "The blue accent (#008aff) is set via controls.accent → --ps-accent and --media-brand on <player-stack>, inherited by the controls.",
         ],
       },
       gdpr: {
@@ -382,6 +381,7 @@ import { demoCredit } from "../content/landing";
           "Click the play overlay. Now <youtube-video> loads the YT iframe.",
           "Network tab: youtube.com/googlevideo.com requests appear only AFTER the click.",
           "Open DevTools → Application → Cookies — no YT cookies until the click either.",
+          "The poster here comes from i.ytimg.com, so the browser asks Google for it before the click. Serve your own poster to avoid that.",
         ],
       },
       branded: {
@@ -569,7 +569,7 @@ import { demoCredit } from "../content/landing";
           "Hit play. Watch about 4 seconds (the sample is 12 s long and the last 5 s are not resumed).",
           "Pause. Open DevTools → Application → Local Storage. Look for key starting with playerstack:pos:.",
           "Reload the page (or click the same preset again).",
-          "Player jumps to your saved time when 'loaded-metadata' fires.",
+          "Player jumps to your saved time when 'loadedmetadata' fires.",
           "Watch to the end → storage is auto-cleared on the 'ended' event.",
         ],
       },
@@ -689,10 +689,10 @@ import { demoCredit } from "../content/landing";
         tipTitle: "Play-once: no controls after start",
         tipSteps: [
           "Click the big red play button overlay — video starts.",
-          "No progress bar, no play/pause, no seeking anywhere.",
+          "No progress bar and no play/pause button.",
           "Clicking the video does nothing — pointer-events disabled on the controller.",
-          "User must watch to the end.",
-          "Use case: unskippable intro, pre-roll, gated content proof-of-watch.",
+          "Hiding controls does not prove the video was watched: keyboard shortcuts and developer tools still seek.",
+          "To measure what was really watched, use analytics with watchTime: true.",
         ],
       },
       analytics: {
@@ -733,8 +733,8 @@ import { demoCredit } from "../content/landing";
         extra: {
           watermark: {
             enabled: true,
-            // SVG pill: play-icon circle + brand name, baked-in semi-transparent bg
-            src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='148' height='34'%3E%3Crect width='148' height='34' rx='17' fill='rgba(0,0,0,0.45)'/%3E%3Ccircle cx='17' cy='17' r='11' fill='none' stroke='white' stroke-width='1.5' opacity='0.8'/%3E%3Cpolygon points='13,12 24,17 13,22' fill='white'/%3E%3Ctext x='38' y='22.5' font-family='system-ui,sans-serif' font-size='13' font-weight='600' fill='white' letter-spacing='1'%3EYour Brand%3C/text%3E%3C/svg%3E",
+            src: new URL("/demo-logo.svg", location.origin).href,
+            href: "https://playerstack.techskills.academy/",
             position: "top-right",
             opacity: 1,
             width: 148,
@@ -743,7 +743,7 @@ import { demoCredit } from "../content/landing";
         },
         tipTitle: "Corner-pinned brand overlay",
         tipSteps: [
-          "Top-right: pill badge with play icon circle + 'ACME' brand name — SVG data URI, no external request.",
+          "Top-right: a 'Your Brand' logo (an SVG file). Click it → opens the link from href in a new tab.",
           "Hover the player; controls overlay does NOT cover the watermark — it stays anchored on top.",
           "Switch to fullscreen — the watermark stays in the corner.",
           "Inspect <player-stack> in DevTools — see <div class='playerstack-watermark'> with the img inside.",
@@ -774,7 +774,7 @@ import { demoCredit } from "../content/landing";
           "Hover for controls — the bar is purple-tinted frosted glass (backdrop-filter: blur).",
           "Inspect <head> in DevTools → <style data-playerstack='custom-css'> with your CSS wrapped in @scope (player-stack:has([data-ps-id='ps-N'])) { ... }.",
           "Open another <player-stack> on the page — its CSS is scoped independently, no leakage.",
-          "Reject test: paste '@import url(\"https://evil.test/styles.css\")' into the css field — plugin renders nothing (security).",
+          "Reject test: paste '@import url(\"https://evil.test/styles.css\")' as trustedCss in data-config — the plugin renders nothing (security).",
         ],
       },
       "intro-card": {

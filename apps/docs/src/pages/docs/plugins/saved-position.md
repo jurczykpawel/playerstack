@@ -34,7 +34,7 @@ Stores `currentTime` in `localStorage` (debounced) and restores it when the same
 ## How it works
 
 - On `timeupdate`, schedule a save to localStorage (debounced by `throttleMs`)
-- On `loaded-metadata`, read saved time and set `mediaPlayer.currentTime`
+- On `loadedmetadata`, read saved time and set `mediaPlayer.currentTime`
 - On `ended`, clear localStorage so a re-watched video starts from the beginning
 - Storage is keyed by full source URL — same video on different pages resumes from the same point
 
