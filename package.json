@@ -22,11 +22,11 @@
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md,html,css}\""
   },
   "devDependencies": {
-    "prettier": "^3.10.1",
+    "prettier": "^3.10.3",
     "typescript": "^5.7.3",
     "vitest": "^4.1.12",
     "happy-dom": "^21.0.4",
-    "@playwright/test": "^1.65.1"
+    "@playwright/test": "^1.66.1"
   },
   "overrides": {
     "hls.js": "~1.6.19",
